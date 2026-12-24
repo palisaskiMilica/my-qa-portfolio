@@ -187,15 +187,20 @@ main:focus { outline: none; }
 .field.has-error input,
 .field.has-error textarea { border-bottom-color: var(--red-text); background: #ffe0e3; }
 
-.notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; font-weight: 700; }
-.notice svg { flex: none; margin-top: 5px; }
-.notice--ok { background: var(--night); color: var(--light); }
+.notice { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; padding: 10px 14px; font-weight: 700; }
+.notice > :not(svg):not(.found-tag) { flex: 1 1 12em; min-width: 0; }
+/* The icon sits outside the wrapping row, so long text never drops below it. */
+.notice svg { position: absolute; left: 14px; top: 15px; }
+.notice--ok { padding-left: 40px; background: var(--night); color: var(--light); }
 .notice--error { background: #ffe0e3; color: var(--red-text); }
 
 /* Bug hunt: the "Found" tag and clickable suspects */
 .found-tag {
   position: relative;
   display: inline-block;
+  flex: none; /* never shrink inside a flex row */
+  max-width: none;
+  white-space: nowrap;
   overflow: hidden;
   padding: 6px 10px;
   background: #ffc4d6;

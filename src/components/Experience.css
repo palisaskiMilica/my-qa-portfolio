@@ -10,7 +10,7 @@
 .exp__title { font-size: clamp(26px, 2.6vw, 32px); line-height: 1.15; font-weight: 700; }
 .exp__role { color: var(--muted); margin-top: 2px; }
 .exp__preview { margin-bottom: 12px; max-width: 28em; }
-.exp__tags { display: flex; align-items: center; gap: 10px; }
+.exp__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .exp__tags .tags { flex: 1 1 auto; }
 .exp__tags .catch.tags { display: flex; }
 
@@ -44,7 +44,7 @@
   margin-top: 32px;
   color: var(--muted);
 }
-.exp-cv__action { display: inline-flex; align-items: center; gap: 12px; }
+.exp-cv__action { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .cv-btn--nofocus:focus-visible { outline: none; } /* planted: bugs.ts › cv-focus */
 
 /* Leaves room for the "Found" tag beside it. */
