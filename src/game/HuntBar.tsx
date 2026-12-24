@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FINAL_MESSAGE, useBugHunt } from './BugHuntContext';
+import { FINAL_MESSAGE, inWords, useBugHunt } from './BugHuntContext';
 import { BlockMark } from './BlockMark';
 import { BUGS } from './bugs';
 import { ARRIVED_EVENT } from './RunningBug';
@@ -95,7 +95,7 @@ function ResetButton() {
 
 /** The bug-hunt panel: a bar fixed to the bottom of the page, with an expandable log. */
 export function HuntBar() {
-  const { found, total, hunting, complete, fixed, falseAlarms, message, start, stop, setFixed } = useBugHunt();
+  const { found, total, skipped, hunting, complete, fixed, falseAlarms, message, start, stop, setFixed } = useBugHunt();
   const { displayedFound, blink } = useDisplayedFound();
   const [open, setOpen] = useState(false);
   const discovered = BUGS.filter((bug) => found.includes(bug.id));
@@ -112,7 +112,7 @@ export function HuntBar() {
     <div id="hunt-log" className="hunt-log" hidden={!open}>
       <div className="hunt-log__inner">
         <p className="hunt-log__intro">
-          Ten bugs are planted on this page: functional, visual, data and accessibility ones. Click anything
+          This page has {inWords(total)} bugs on purpose: functional, visual, data and accessibility ones. Click anything
           that looks wrong. Some only show when you test them: submit forms, try limits, resize, use the keyboard.
         </p>
         <dl className="hunt-log__stats">
@@ -133,6 +133,11 @@ export function HuntBar() {
             <dd>{falseAlarms}</dd>
           </div>
         </dl>
+        {skipped.length > 0 && (
+          <p className="hunt-log__keyboard">
+            {skipped.length} more {skipped.length === 1 ? 'bug needs' : 'bugs need'} a keyboard. Try it on a computer.
+          </p>
+        )}
         {discovered.length === 0 ? (
           <p className="hunt-log__muted">Nothing found yet.</p>
         ) : (
@@ -204,7 +209,7 @@ export function HuntBar() {
           <p className="hunt-sr-narrow">
             {found.length > 0
               ? `Hunt paused. ${found.length} of ${total} found.`
-              : 'This page has ten bugs on purpose.'}
+              : `This page has ${inWords(total)} bugs on purpose.`}
           </p>
           <div className="hunt-bar__actions">
             <BlockMark lit={displayedFound} blink={blink} ink={PINK} />

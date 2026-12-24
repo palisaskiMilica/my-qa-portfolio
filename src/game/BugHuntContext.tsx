@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { BUGS, BUG_IDS, type BugId } from './bugs';
+import { useMedia } from './Catch';
 
 interface PersistedState {
   found: BugId[];
@@ -10,6 +11,25 @@ interface PersistedState {
 }
 
 const STORAGE_KEY = 'qa-portfolio.bug-hunt.v2';
+const KEYBOARD_ONLY: BugId[] = BUGS.filter((bug) => bug.needsKeyboard).map((bug) => bug.id);
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** Keyboard-only bugs a touch-only visitor has not caught: they are not needed to finish. */
+function skippedBugs(touchOnly: boolean, found: readonly BugId[]): BugId[] {
+  return touchOnly ? KEYBOARD_ONLY.filter((id) => !found.includes(id)) : [];
+}
+
+/** Every bug that is needed to finish has been found. */
+function isComplete(touchOnly: boolean, found: readonly BugId[]): boolean {
+  const skipped = skippedBugs(touchOnly, found);
+  return BUGS.every((bug) => found.includes(bug.id) || skipped.includes(bug.id));
+}
+
+/** 9 → "nine", for running text. */
+export function inWords(n: number): string {
+  return NUMBER_WORDS[n] ?? String(n);
+}
+
 const INITIAL: PersistedState = { found: [], hunting: false, falseAlarms: 0, fixed: false };
 
 function isBugId(value: unknown): value is BugId {
@@ -31,7 +51,8 @@ function loadState(): PersistedState {
       found,
       falseAlarms,
       hunting: d.hunting === true,
-      fixed: found.length === BUGS.length && d.fixed === true,
+      // Only honoured while the hunt is complete on this device (see `fixed` in the provider).
+      fixed: d.fixed === true,
     };
   } catch {
     return INITIAL;
@@ -52,7 +73,12 @@ export const FINAL_MESSAGE = 'Quality is not about perfection. It’s about know
 
 interface BugHuntValue {
   found: readonly BugId[];
+  /** How many bugs are needed to finish: all of them, minus `skipped`. */
   total: number;
+  /** No mouse and no keyboard to expect: phones and tablets. */
+  touchOnly: boolean;
+  /** Keyboard-only bugs that are not required right now. */
+  skipped: BugId[];
   hunting: boolean;
   complete: boolean;
   fixed: boolean;
@@ -78,24 +104,29 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedState>(loadState);
   const [message, setMessage] = useState<BugHuntValue['message']>(null);
   const [lastCatch, setLastCatch] = useState<BugHuntValue['lastCatch']>(null);
-  const total = BUGS.length;
+  const touchOnly = useMedia('(hover: none) and (pointer: coarse)');
+  const skipped = useMemo(() => skippedBugs(touchOnly, state.found), [touchOnly, state.found]);
+  const total = BUGS.length - skipped.length;
+  const complete = isComplete(touchOnly, state.found);
+  // If a keyboard turns up after a nine-bug finish, the hunt reopens and so do the bugs.
+  const fixed = state.fixed && complete;
 
   useEffect(() => saveState(state), [state]);
 
   const say = useCallback((text: string) => setMessage((m) => ({ id: (m?.id ?? 0) + 1, text })), []);
 
-  const isBugActive = useCallback((id: BugId) => BUG_IDS.has(id) && !state.fixed, [state.fixed]);
+  const isBugActive = useCallback((id: BugId) => BUG_IDS.has(id) && !fixed, [fixed]);
   const isFound = useCallback((id: BugId) => state.found.includes(id), [state.found]);
 
   const catchBug = useCallback(
     (id: BugId) => {
-      if (!state.hunting || state.fixed || state.found.includes(id)) return;
+      if (!state.hunting || fixed || state.found.includes(id)) return;
       const found = [...state.found, id];
-      setState({ ...state, found });
+      setState({ ...state, found, fixed: false });
       setLastCatch((c) => ({ id, n: (c?.n ?? 0) + 1 }));
-      say(found.length === total ? FINAL_MESSAGE : CATCH_MESSAGE);
+      say(isComplete(touchOnly, found) ? FINAL_MESSAGE : CATCH_MESSAGE);
     },
-    [state, total, say],
+    [state, fixed, touchOnly, say],
   );
 
   const falseAlarm = useCallback(() => {
@@ -114,21 +145,24 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => {
     setState({ ...INITIAL, hunting: true });
     setLastCatch(null);
-    say('Fresh start. Ten bugs are back in place.');
-  }, [say]);
+    const count = inWords(BUGS.length - skippedBugs(touchOnly, []).length);
+    say(`Fresh start. ${count[0].toUpperCase()}${count.slice(1)} bugs are back in place.`);
+  }, [touchOnly, say]);
 
   const setFixed = useCallback(
-    (fixed: boolean) => setState((prev) => ({ ...prev, fixed: fixed && prev.found.length === total })),
-    [total],
+    (next: boolean) => setState((prev) => ({ ...prev, fixed: next && isComplete(touchOnly, prev.found) })),
+    [touchOnly],
   );
 
   const value = useMemo<BugHuntValue>(
     () => ({
       found: state.found,
       total,
+      touchOnly,
+      skipped,
       hunting: state.hunting,
-      complete: state.found.length === total,
-      fixed: state.fixed,
+      complete,
+      fixed,
       falseAlarms: state.falseAlarms,
       message,
       lastCatch,
@@ -141,7 +175,7 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
       reset,
       setFixed,
     }),
-    [state, total, message, lastCatch, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed],
+    [state, total, touchOnly, skipped, complete, fixed, message, lastCatch, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed],
   );
 
   return <BugHuntContext.Provider value={value}>{children}</BugHuntContext.Provider>;

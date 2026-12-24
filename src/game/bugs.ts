@@ -30,6 +30,8 @@ export interface BugDefinition {
   /** How it was caught: shown only after discovery. */
   catchRule: string;
   explanation: string;
+  /** Can only be caught with a keyboard, so it is optional on touch-only devices. */
+  needsKeyboard?: boolean;
 }
 
 export const BUGS: BugDefinition[] = [
@@ -88,6 +90,7 @@ export const BUGS: BugDefinition[] = [
   {
     id: 'cv-focus',
     title: 'The Request CV button hides keyboard focus',
+    needsKeyboard: true,
     concept: 'Accessibility: focus visible',
     catchRule: 'Caught by reaching the button with the Tab key.',
     explanation:

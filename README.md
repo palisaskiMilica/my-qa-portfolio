@@ -72,6 +72,7 @@ src/
   alarm. A bug that has to be tested is caught the moment its defect happens.
 - When a visitor finishes, **Ship the fixes** turns every bug off. This also proves
   that the correct behaviour sits next to each bug.
+- On touch-only devices the keyboard-only bug is optional, so the hunt finishes at 9.
 - Progress is saved in `localStorage` and validated when it loads. If storage is
   unavailable, the game still works for the visit.
 
