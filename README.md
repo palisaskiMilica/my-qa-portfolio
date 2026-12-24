@@ -22,6 +22,11 @@ npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build
 ```
 
+## Deploy
+
+Every push to `main` builds the site and publishes it to
+https://palisaskimilica.github.io/my-qa-portfolio/ (`.github/workflows/deploy.yml`).
+
 ## Browsers and screens
 
 Laid out for 320px phones up to 3440px ultrawide monitors. Wider screens get a
