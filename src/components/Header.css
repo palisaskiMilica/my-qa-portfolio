@@ -35,7 +35,7 @@
   background: var(--red);
 }
 .header__name:hover { color: var(--night); }
-.header__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(28px, 3vw, 56px); font-size: 1.15em; font-weight: 700; }
+.header__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(28px, 3vw, 56px); font-size: clamp(17px, 2.2vw, 1.15em); font-weight: 700; }
 .header__nav a {
   display: inline-flex;
   align-items: center;
@@ -70,10 +70,10 @@
 
 @media (max-width: 560px) {
   .header__inner { padding-top: 10px; padding-bottom: 8px; }
-  .header__nav { gap: 0 20px; font-size: 18px; }
+  .header__nav { gap: 0 20px; font-size: clamp(14px, 4vw, 18px); }
   .header__item .found-tag { transform: scale(0.75); transform-origin: left top; }
 }
 @media (max-width: 340px) {
-  .header__nav { font-size: 16px; gap: 0 14px; }
+  .header__nav { gap: 0 12px; }
   .header__item .found-tag { margin-left: -1px; }
 }

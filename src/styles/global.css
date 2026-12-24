@@ -1,23 +1,11 @@
 /*
   VOICE   Calm, exact, a little wry: the confidence of someone who reads the small print.
-  IDEA    Painted wall lettering. One heavy block-letter mark; everything else in a slim face.
+  IDEA    Painted wall lettering. One heavy block-letter mark; everything else in Tomorrow.
   PICTURE The "bug hunt" mark, solid with red in the b and the g.
   COLOUR  Sign-paint pink for the header, intro and hunt bar; true red for actions and the mark's counters;
           white for reading; Night ink.
-  TYPE    Slit (regular and bold) for all text; JetBrains Mono only for code.
+  TYPE    Tomorrow for all text; Martian Mono for code and numbers.
 */
-@font-face {
-  font-family: 'Slit';
-  src: url('/fonts/slit-400.woff') format('woff');
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Slit';
-  src: url('/fonts/slit-700.woff') format('woff');
-  font-weight: 700;
-  font-display: swap;
-}
 
 :root {
   color-scheme: light;
@@ -30,8 +18,8 @@
   --red: #d81e2c;
   --red-text: #b3121f;
   --line: #f0d3dc;
-  --font: 'Slit', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font: 'Tomorrow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Martian Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
   --max: 1240px;
   --pad: clamp(16px, 5vw, 72px);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -209,6 +197,7 @@ main:focus { outline: none; }
   padding: 6px 10px;
   background: var(--night);
   color: var(--light);
+  font-family: var(--font);
   font-size: 16px;
   font-weight: 700;
   line-height: 1;

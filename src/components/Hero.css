@@ -10,7 +10,7 @@
 }
 .hero__label { color: var(--muted); margin-bottom: 18px; }
 .hero__title {
-  font-size: clamp(44px, 7.4vw, 168px);
+  font-size: clamp(42px, 6.2vw, 148px);
   line-height: 1;
   font-weight: 700;
   max-width: 9em;
@@ -46,12 +46,13 @@
 .run__stats > div { padding-top: 8px; }
 .run__stats dt { font-size: 16px; color: var(--muted); }
 .run__stats dd {
+  font-family: var(--mono);
   margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 8px;
-  font-size: clamp(34px, 3vw, 72px);
+  font-size: clamp(32px, 2.4vw, 56px);
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;

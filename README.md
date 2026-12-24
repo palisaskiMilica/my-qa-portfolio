@@ -1,8 +1,8 @@
 # Quality is never accidental.
 
 A portfolio for a Senior QA Engineer in the style of painted sign lettering: a pink
-header, intro and hunt bar, red for actions, white for reading, slim type (the Slit
-font, in `public/fonts/`) and one heavy block-letter mark. A flat green beetle crawls
+header, intro and hunt bar, red for actions, white for reading, Tomorrow for text,
+Martian Mono for code and numbers, and one heavy block-letter mark. A flat green beetle crawls
 out of the "bug hunt" mark and runs off the screen on a wavy path, once after load
 and again when the hunt starts (`src/game/RunningBug.tsx`).
 The mark spells "bug hunt" in solid block letters, with red only inside the b and the g.
@@ -60,7 +60,6 @@ src/
     HuntBar.tsx/.css       the bar at the bottom: start, progress, log, finish, reset
     RunningBug.tsx/.css    the beetle that escapes from the mark
   styles/global.css        tokens, fonts, base styles, buttons, fields, tags
-public/fonts/              Slit regular and bold (.woff)
 ```
 
 ## How the bug hunt works

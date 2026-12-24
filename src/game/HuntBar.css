@@ -19,8 +19,8 @@
 }
 .hunt-bar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
 .hunt-bar__status { display: flex; align-items: center; gap: 18px; }
-.hunt-bar__count { font-weight: 700; }
-.hunt-bar__msg { animation: msg-in 0.35s var(--ease); }
+.hunt-bar__count { font-family: var(--mono); font-weight: 700; }
+.hunt-bar__msg { font-size: clamp(17px, 2.2vw, 1em); animation: msg-in 0.35s var(--ease); }
 @keyframes msg-in { from { opacity: 0; transform: translateY(4px); } }
 
 .hunt-bar__done h2 { font-size: clamp(36px, 6vw, 64px); line-height: 1; font-weight: 700; }
@@ -78,7 +78,7 @@
 .hunt-log__muted { color: inherit; }
 .hunt-log__stats { display: flex; flex-wrap: wrap; gap: 8px 36px; }
 .hunt-log__stats dt { font-size: 15px; }
-.hunt-log__stats dd { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hunt-log__stats dd { font-family: var(--mono); margin: 0; font-size: 32px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .hunt-log__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px 32px; }
 .hunt-log__list li { border-top: 2px solid currentColor; padding-top: 8px; }
 .hunt-log__title { font-weight: 700; }
