@@ -5,14 +5,17 @@ import { BUGS } from './bugs';
 import { ARRIVED_EVENT } from './RunningBug';
 import './HuntBar.css';
 
+/** Fired on window to open the bug log, e.g. from the celebration popup. */
+export const OPEN_LOG_EVENT = 'bughunt:open-log';
+
 const PINK = '#ffc4d6';
-/** Lights the slit even if the beetle never gets there. */
+/** Lights the slit even if the ladybug never gets there. */
 const ARRIVAL_FALLBACK = 1500;
 const BLINK_TIME = 700;
 
 /**
  * The found count as the mark shows it: it follows the real count, but each
- * catch only lands when the beetle arrives (or the fallback runs out).
+ * catch only lands when the ladybug arrives (or the fallback runs out).
  */
 function useDisplayedFound(): { displayedFound: number; blink: boolean } {
   const { found, lastCatch } = useBugHunt();
@@ -98,6 +101,17 @@ export function HuntBar() {
   const { found, total, skipped, hunting, complete, fixed, falseAlarms, message, start, stop, setFixed } = useBugHunt();
   const { displayedFound, blink } = useDisplayedFound();
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    const onOpenLog = () => {
+      setOpen(true);
+      toggle.current?.focus();
+    };
+    window.addEventListener(OPEN_LOG_EVENT, onOpenLog);
+    return () => window.removeEventListener(OPEN_LOG_EVENT, onOpenLog);
+  }, []);
+
   const discovered = BUGS.filter((bug) => found.includes(bug.id));
   const done = complete && displayedFound === total;
   const progress = Math.round((found.length / total) * 100);
@@ -169,6 +183,7 @@ export function HuntBar() {
 
   const logToggle = (
     <button
+      ref={toggle}
       type="button"
       className="hunt-toggle"
       aria-expanded={open}

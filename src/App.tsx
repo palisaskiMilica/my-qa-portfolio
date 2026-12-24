@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { BugHuntProvider, useBugHunt } from './game/BugHuntContext';
+import { AllClearDialog } from './game/AllClearDialog';
 import { HuntBar } from './game/HuntBar';
 import { RunningBug } from './game/RunningBug';
 import { Header } from './components/Header';
@@ -36,6 +37,7 @@ export default function App() {
       </main>
       <Footer />
       <HuntBar />
+      <AllClearDialog />
       <RunningBug />
     </BugHuntProvider>
   );

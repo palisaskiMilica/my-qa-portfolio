@@ -8,6 +8,8 @@ interface PersistedState {
   falseAlarms: number;
   /** Visitor applied the fixes after finishing: planted bugs are switched off. */
   fixed: boolean;
+  /** The celebration popup has been shown for this hunt. */
+  celebrated: boolean;
 }
 
 const STORAGE_KEY = 'qa-portfolio.bug-hunt.v2';
@@ -30,7 +32,7 @@ export function inWords(n: number): string {
   return NUMBER_WORDS[n] ?? String(n);
 }
 
-const INITIAL: PersistedState = { found: [], hunting: false, falseAlarms: 0, fixed: false };
+const INITIAL: PersistedState = { found: [], hunting: false, falseAlarms: 0, fixed: false, celebrated: false };
 
 function isBugId(value: unknown): value is BugId {
   return typeof value === 'string' && BUG_IDS.has(value);
@@ -53,6 +55,7 @@ function loadState(): PersistedState {
       hunting: d.hunting === true,
       // Only honoured while the hunt is complete on this device (see `fixed` in the provider).
       fixed: d.fixed === true,
+      celebrated: d.celebrated === true,
     };
   } catch {
     return INITIAL;
@@ -96,6 +99,8 @@ interface BugHuntValue {
   stop: () => void;
   reset: () => void;
   setFixed: (fixed: boolean) => void;
+  celebrated: boolean;
+  markCelebrated: () => void;
 }
 
 const BugHuntContext = createContext<BugHuntValue | null>(null);
@@ -154,6 +159,8 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
     [touchOnly],
   );
 
+  const markCelebrated = useCallback(() => setState((prev) => ({ ...prev, celebrated: true })), []);
+
   const value = useMemo<BugHuntValue>(
     () => ({
       found: state.found,
@@ -174,8 +181,10 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
       stop,
       reset,
       setFixed,
+      celebrated: state.celebrated,
+      markCelebrated,
     }),
-    [state, total, touchOnly, skipped, complete, fixed, message, lastCatch, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed],
+    [state, total, touchOnly, skipped, complete, fixed, message, lastCatch, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed, markCelebrated],
   );
 
   return <BugHuntContext.Provider value={value}>{children}</BugHuntContext.Provider>;

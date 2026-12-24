@@ -3,9 +3,9 @@
   left: 0;
   top: 0;
   z-index: 60;
-  width: 46px;
-  height: 67px;
-  margin: -33px 0 0 -23px;
+  width: 48px;
+  height: 60px;
+  margin: -30px 0 0 -24px;
   pointer-events: none;
   opacity: 0;
   will-change: transform;
@@ -23,5 +23,5 @@
 @keyframes beetle-feel { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
 
 @media (max-width: 600px) {
-  .running-bug { width: 34px; height: 49px; margin: -25px 0 0 -17px; }
+  .running-bug { width: 36px; height: 45px; margin: -22px 0 0 -18px; }
 }

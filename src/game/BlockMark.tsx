@@ -49,6 +49,7 @@ const SLITS: { x: number; y: number; h: number }[] = [
   { x: 119, y: 6, h: 14 }, // n opening
   { x: 131, y: 3, h: 14 }, // t stem
 ];
+export const SLIT_COUNT = SLITS.length;
 const SLIT_WIDTH = 2;
 const VIEW = { x: -0.5, y: -0.5, w: 144, h: 26 };
 

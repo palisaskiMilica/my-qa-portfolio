@@ -2,11 +2,11 @@
 
 A portfolio for a Senior QA Engineer in the style of painted sign lettering: a pink
 header and intro, a dark hunt bar, red for actions, white for reading, Tomorrow for text,
-Martian Mono for code and numbers, and one heavy block-letter mark. A flat green beetle crawls
+Martian Mono for code and numbers, and one heavy block-letter mark. A flat red ladybug crawls
 out of the "bug hunt" mark and runs off the screen on a wavy path, once after load
 and again when the hunt starts (`src/game/RunningBug.tsx`).
 The mark spells "bug hunt" in solid block letters, with red inside the b and the g.
-When a bug is caught, the beetle carries it into the mark and one of ten more slits lights red.
+When a bug is caught, the ladybug carries it into the mark and one of ten more slits lights red.
 
 Ten bugs are planted on purpose. Visitors start the hunt from the bar at the bottom,
 then click whatever looks wrong. Some bugs only show up when you test them, for
@@ -58,7 +58,8 @@ src/
     Catch.tsx              Catchable (click-to-report wrapper), FoundTag, useMedia
     BlockMark.tsx          the "bug hunt" mark and its ten slits
     HuntBar.tsx/.css       the bar at the bottom: start, progress, log, finish, reset
-    RunningBug.tsx/.css    the beetle: escapes from the mark, carries catches back
+    AllClearDialog.tsx/.css  the popup after the last catch
+    RunningBug.tsx/.css    the ladybug: escapes from the mark, carries catches back
   styles/global.css        tokens, fonts, base styles, buttons, fields, tags
 ```
 
@@ -70,6 +71,7 @@ src/
 - During the hunt, `Catchable` turns suspect text into buttons. Real bugs and decoys
   look the same, so the buttons give nothing away. Clicking a decoy counts as a false
   alarm. A bug that has to be tested is caught the moment its defect happens.
+- Catching the last bug opens a celebration popup, once per hunt (`src/game/AllClearDialog.tsx`).
 - When a visitor finishes, **Ship the fixes** turns every bug off. This also proves
   that the correct behaviour sits next to each bug.
 - On touch-only devices the keyboard-only bug is optional, so the hunt finishes at 9.
