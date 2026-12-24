@@ -1,0 +1,14 @@
+.footer {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 24px var(--pad) 32px;
+  border-top: 2px solid var(--night);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+.footer__tagline { font-weight: 700; }
+.footer__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; color: var(--muted); }
+.footer__meta a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }

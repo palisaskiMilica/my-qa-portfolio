@@ -1,0 +1,238 @@
+/*
+  VOICE   Calm, exact, a little wry: the confidence of someone who reads the small print.
+  IDEA    Painted wall lettering. One heavy block-letter mark; everything else in a slim face.
+  PICTURE The "bug hunt" mark, solid with red in the b and the g.
+  COLOUR  Sign-paint pink for the header, intro and hunt bar; true red for actions and the mark's counters;
+          white for reading; Night ink.
+  TYPE    Slit (regular and bold) for all text; JetBrains Mono only for code.
+*/
+@font-face {
+  font-family: 'Slit';
+  src: url('/fonts/slit-400.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Slit';
+  src: url('/fonts/slit-700.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --white: #ffffff;
+  --night: #171410;
+  --pink: #ffc4d6;
+  --pink-soft: #ffe8ef;
+  --muted: #6b4a52;
+  --light: #fff0f4;
+  --red: #d81e2c;
+  --red-text: #b3121f;
+  --line: #f0d3dc;
+  --font: 'Slit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --max: 1240px;
+  --pad: clamp(16px, 5vw, 72px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 128px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--night);
+  font: 400 20px/1.5 var(--font);
+  overflow-x: hidden; /* fallback for browsers without clip */
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Big and very big screens: wider content and slightly larger reading text */
+@media (min-width: 1600px) {
+  :root { --max: 1440px; }
+  body { font-size: 21px; }
+}
+@media (min-width: 2000px) {
+  :root { --max: 1680px; }
+  body { font-size: 23px; }
+}
+@media (min-width: 2600px) {
+  :root { --max: 2000px; }
+  body { font-size: 26px; }
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--night); }
+a:hover { color: var(--red-text); }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+img, svg { display: block; }
+::selection { background: var(--red); color: var(--night); }
+[hidden] { display: none !important; }
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}
+
+main:focus { outline: none; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: fixed;
+  left: 16px; top: -80px;
+  z-index: 100;
+  padding: 10px 16px;
+  background: var(--night);
+  color: var(--light);
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus { top: 12px; }
+
+/* Sections */
+.section {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: clamp(56px, 8vw, 112px) var(--pad);
+}
+.section + .section { padding-top: 0; }
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--night);
+  margin-bottom: 28px;
+}
+.section__title { font-size: clamp(34px, 4.2vw, 84px); line-height: 1.05; font-weight: 700; text-wrap: balance; }
+.section__intro { color: var(--muted); max-width: 24em; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 2px solid var(--night);
+  background: transparent;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--night);
+}
+.btn:hover { background: var(--night); color: var(--light); }
+.btn svg { transition: transform 0.2s var(--ease); }
+.btn:hover svg { transform: translateX(3px); }
+.btn--red { background: var(--red); border-color: var(--red); color: #fff; }
+.btn--red:hover { background: var(--night); border-color: var(--night); color: var(--light); }
+.btn--small { min-height: 44px; padding: 0 16px; font-size: 18px; }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.tag {
+  padding: 1px 10px;
+  background: var(--pink-soft);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+/* Fields */
+.field { display: grid; gap: 4px; }
+.field label { font-size: 17px; font-weight: 700; }
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 0;
+  border-bottom: 2px solid var(--night);
+  border-radius: 0;
+  background: var(--pink-soft);
+  font-size: 18px;
+}
+.field select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--night) 50%),
+    linear-gradient(135deg, var(--night) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 52%, calc(100% - 12px) 52%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible { outline-offset: 0; }
+.field__hint { font-size: 16px; color: var(--muted); }
+.field__error { font-size: 17px; color: var(--red-text); font-weight: 700; }
+.field.has-error input,
+.field.has-error textarea { border-bottom-color: var(--red-text); background: #ffe0e3; }
+
+.notice { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; font-weight: 700; }
+.notice svg { flex: none; margin-top: 5px; }
+.notice--ok { background: var(--night); color: var(--light); }
+.notice--error { background: #ffe0e3; color: var(--red-text); }
+
+/* Bug hunt: the "Found" tag and clickable suspects */
+.found-tag {
+  display: inline-block;
+  padding: 6px 10px;
+  background: var(--night);
+  color: var(--light);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+  animation: tag-in 0.3s var(--ease);
+}
+@keyframes tag-in { from { opacity: 0; transform: scale(0.8); } }
+body.is-hunting { cursor: crosshair; }
+.catch {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: crosshair;
+}
+.catch:hover { background: rgb(216 30 44 / 0.12); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

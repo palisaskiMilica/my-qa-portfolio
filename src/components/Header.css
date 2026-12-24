@@ -1,0 +1,79 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(255 196 214 / 0.96);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.header__inner {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 18px var(--pad);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 32px;
+}
+.header__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  font-size: clamp(28px, 2.4vw, 46px);
+  line-height: 1;
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+.header__name::before {
+  content: '';
+  flex: none;
+  width: 0.42em;
+  height: 0.72em;
+  background: var(--red);
+}
+.header__name:hover { color: var(--night); }
+.header__nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(28px, 3vw, 56px); font-size: 1.15em; font-weight: 700; }
+.header__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.header__nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; color: var(--night); }
+.header__item { position: relative; display: inline-flex; }
+/* In the menu, "Found" is a small tick beside the link, so the links never move. */
+.header__item .found-tag {
+  position: absolute;
+  left: 100%;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+.header__item .found-tag::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--light);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+@media (max-width: 560px) {
+  .header__inner { padding-top: 10px; padding-bottom: 8px; }
+  .header__nav { gap: 0 20px; font-size: 18px; }
+  .header__item .found-tag { transform: scale(0.75); transform-origin: left top; }
+}
+@media (max-width: 340px) {
+  .header__nav { font-size: 16px; gap: 0 14px; }
+  .header__item .found-tag { margin-left: -1px; }
+}

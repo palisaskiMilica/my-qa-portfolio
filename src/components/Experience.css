@@ -1,0 +1,61 @@
+.exp { border-bottom: 2px solid var(--night); }
+.exp__row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr) auto;
+  gap: 12px 40px;
+  align-items: start;
+  padding: 24px 0;
+}
+.exp__head--drift { transform: translateY(6px) rotate(1deg); transform-origin: left top; } /* planted: bugs.ts › card-offset */
+.exp__title { font-size: clamp(26px, 2.6vw, 32px); line-height: 1.15; font-weight: 700; }
+.exp__role { color: var(--muted); margin-top: 2px; }
+.exp__preview { margin-bottom: 12px; max-width: 28em; }
+.exp__tags { display: flex; align-items: center; gap: 10px; }
+.exp__tags .tags { flex: 1 1 auto; }
+.exp__tags .catch.tags { display: flex; }
+
+.exp__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.exp__toggle:hover { text-decoration: underline; text-underline-offset: 5px; }
+.exp__plus { transition: transform 0.25s var(--ease); }
+.exp.is-open .exp__plus { transform: rotate(45deg); }
+
+.exp__body { padding: 0 0 28px; animation: open 0.3s var(--ease); }
+@keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+.exp__topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 0 32px; }
+.exp__topics li { padding: 8px 0 8px 22px; border-top: 1px solid var(--line); position: relative; }
+.exp__topics li::before { content: ''; position: absolute; left: 0; top: 20px; width: 10px; height: 2px; background: var(--red); }
+
+.exp-cv {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 32px;
+  color: var(--muted);
+}
+.exp-cv__action { display: inline-flex; align-items: center; gap: 12px; }
+.cv-btn--nofocus:focus-visible { outline: none; } /* planted: bugs.ts › cv-focus */
+
+@media (max-width: 900px) {
+  .exp__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+  .exp__toggle { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 640px) {
+  .exp__row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .exp__toggle { grid-column: 1; }
+  /* planted: bugs.ts › tags-clip */
+  .tags--clip { flex-wrap: nowrap; overflow: hidden; }
+  .tags--clip > .tag { flex-shrink: 0; }
+}
+.exp__tags .found-tag { flex: none; }

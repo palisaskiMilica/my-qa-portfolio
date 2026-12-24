@@ -1,0 +1,27 @@
+.running-bug {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 60;
+  width: 46px;
+  height: 67px;
+  margin: -33px 0 0 -23px;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+.running-bug:not(.is-running) { visibility: hidden; }
+.beetle { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(2px 3px 0 rgb(23 20 16 / 0.18)); }
+
+.beetle__legs { transform-box: fill-box; transform-origin: center; }
+.is-running .beetle__legs--a { animation: beetle-step 0.14s steps(2) infinite alternate; }
+.is-running .beetle__legs--b { animation: beetle-step 0.14s steps(2) infinite alternate-reverse; }
+@keyframes beetle-step { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+.beetle__antennae { transform-box: fill-box; transform-origin: center bottom; }
+.is-running .beetle__antennae { animation: beetle-feel 0.5s ease-in-out infinite alternate; }
+@keyframes beetle-feel { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+
+@media (max-width: 600px) {
+  .running-bug { width: 34px; height: 49px; margin: -25px 0 0 -17px; }
+}
