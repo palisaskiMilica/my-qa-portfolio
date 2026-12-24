@@ -22,6 +22,13 @@ npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build
 ```
 
+## Contact form
+
+Messages are sent with [Web3Forms](https://web3forms.com). Copy `.env.example` to `.env.local` and
+set `VITE_WEB3FORMS_KEY`. For the published site, add a repository variable with the same name
+(Settings > Secrets and variables > Actions > Variables). Without a key the form asks visitors to
+email instead. Nothing is sent while a bug hunt is running, and the two form bugs only exist then.
+
 ## Deploy
 
 Every push to `main` builds the site and publishes it to

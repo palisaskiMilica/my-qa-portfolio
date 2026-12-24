@@ -8,17 +8,61 @@ import './Contact.css';
 
 type Field = 'name' | 'email' | 'message';
 type Errors = Partial<Record<Field, string>>;
+/**
+ * invalid: honest validation error · fake: the planted "sent" message ·
+ * hunt: valid, but not sent because the hunt is on · sent / error: result of a real send
+ */
+type Status = 'idle' | 'invalid' | 'fake' | 'hunt' | 'sending' | 'sent' | 'error';
+
+const EMPTY: Record<Field, string> = { name: '', email: '', message: '' };
+const SEND_URL = 'https://api.web3forms.com/submit';
+const SEND_TIMEOUT = 15_000;
+// Public by design: Web3Forms keys are meant to be used in the browser.
+const ACCESS_KEY: string | undefined = import.meta.env.VITE_WEB3FORMS_KEY;
+
+/** Sends the note to the inbox. False for any failure, including a missing key. */
+async function sendNote({ name, email, message }: Record<Field, string>): Promise<boolean> {
+  if (!ACCESS_KEY) return false;
+  const abort = new AbortController();
+  const timer = window.setTimeout(() => abort.abort(), SEND_TIMEOUT);
+  try {
+    const response = await fetch(SEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY,
+        subject: `Portfolio message from ${name}`,
+        from_name: 'Portfolio',
+        name,
+        email,
+        message,
+        botcheck: '',
+      }),
+      signal: abort.signal,
+    });
+    const result: unknown = await response.json();
+    return typeof result === 'object' && result !== null && (result as { success?: unknown }).success === true;
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
 
 const EMAIL_STRICT = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // PLANTED BUG: email-tld — accepts addresses with no domain ending ("name@company").
 const EMAIL_LOOSE = /^[^\s@]+@[^\s@]+$/;
 
 function ContactForm() {
-  const { isBugActive, catchBug } = useBugHunt();
+  const { hunting, complete, isBugActive, catchBug } = useBugHunt();
+  // A finished hunt is over: the form must work for real then, not least for "Let's talk".
+  const huntRunning = hunting && !complete;
   const uid = useId();
-  const [values, setValues] = useState<Record<Field, string>>({ name: '', email: '', message: '' });
+  const [values, setValues] = useState<Record<Field, string>>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<'idle' | 'invalid' | 'done'>('idle');
+  const [status, setStatus] = useState<Status>('idle');
+  const trap = useRef<HTMLInputElement>(null);
+  const showFake = hunting && isBugActive('false-success');
   const refs = {
     name: useRef<HTMLInputElement>(null),
     email: useRef<HTMLInputElement>(null),
@@ -38,7 +82,8 @@ function ContactForm() {
 
   const validate = (): Errors => {
     const next: Errors = {};
-    const emailPattern = isBugActive('email-tld') ? EMAIL_LOOSE : EMAIL_STRICT;
+    // Only during the hunt: real visitors always get the strict check.
+    const emailPattern = huntRunning && isBugActive('email-tld') ? EMAIL_LOOSE : EMAIL_STRICT;
     if (!values.name.trim()) next.name = 'Please enter your name.';
     if (!values.email.trim()) next.email = 'Please enter your email.';
     else if (!emailPattern.test(values.email.trim())) next.email = 'Please enter a valid email address.';
@@ -46,19 +91,37 @@ function ContactForm() {
     return next;
   };
 
-  const submit = (e: FormEvent<HTMLFormElement>) => {
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (status === 'sending') return;
     const next = validate();
     setErrors(next);
     const email = values.email.trim();
-    if (isBugActive('email-tld') && !next.email && !EMAIL_STRICT.test(email)) catchBug('email-tld');
+    if (huntRunning && isBugActive('email-tld') && !next.email && !EMAIL_STRICT.test(email)) catchBug('email-tld');
     const firstInvalid = (['name', 'email', 'message'] as Field[]).find((f) => next[f]);
     if (firstInvalid) {
-      setStatus('invalid');
+      // PLANTED BUG: false-success — success message shown although validation failed. Only during the hunt.
+      setStatus(huntRunning && isBugActive('false-success') ? 'fake' : 'invalid');
       refs[firstInvalid].current?.focus();
       return;
     }
-    setStatus('done');
+    if (huntRunning) {
+      setStatus('hunt');
+      return;
+    }
+    // Spam trap: only a bot ticks the hidden box. Look successful, send nothing.
+    const isBot = trap.current?.checked === true;
+    if (!isBot) {
+      setStatus('sending');
+      const sent = await sendNote({ name: values.name.trim(), email, message: values.message.trim() });
+      if (!sent) {
+        setStatus('error');
+        return;
+      }
+    }
+    if (trap.current) trap.current.checked = false;
+    setValues(EMPTY);
+    setStatus('sent');
   };
 
   const update = (field: Field, value: string) => {
@@ -94,25 +157,53 @@ function ContactForm() {
       </div>
 
       <div className="contact-form__foot">
-        <button type="submit" className="btn btn--primary">Send note</button>
-        <p className="field__hint">Demo form — nothing is sent anywhere.</p>
+        <button type="submit" className="btn btn--primary" disabled={status === 'sending'}>
+          {status === 'sending' ? 'Sending...' : 'Send note'}
+        </button>
+        <p className="field__hint">Goes straight to my inbox.</p>
       </div>
+      <input
+        ref={trap}
+        type="checkbox"
+        name="botcheck"
+        className="visually-hidden"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+      />
 
       <div aria-live="polite" className="contact-form__status">
-        {status === 'invalid' && !isBugActive('false-success') && (
+        {/* A fake message left on screen turns honest as soon as the hunt is paused or the fixes ship. */}
+        {(status === 'invalid' || (status === 'fake' && !showFake)) && (
           <p className="notice notice--error">Please fix the highlighted fields.</p>
         )}
-        {status === 'invalid' && isBugActive('false-success') && (
-          // PLANTED BUG: false-success — success message shown although validation failed.
+        {status === 'fake' && showFake && (
+          // PLANTED BUG: false-success — the misleading message itself.
           <p className="notice notice--ok">
             <Check size={16} />
             <Catchable bug="false-success">Message sent successfully.</Catchable> <FoundTag id="false-success" />
           </p>
         )}
-        {status === 'done' && (
+        {status === 'hunt' && hunting && (
           <p className="notice notice--ok">
-            <Check size={16} /> Looks good. This demo doesn’t send messages, so please email me at{' '}
-            {CONTACT.email.address} instead.
+            <Check size={16} />
+            <span>
+              Looks good! You’re in the bug hunt, so this test wasn’t sent. Pause the hunt to send it for real.
+            </span>
+          </p>
+        )}
+        {status === 'sent' && (
+          <p className="notice notice--ok">
+            <Check size={16} />
+            <span>Thanks, your message is on its way. I’ll reply within a day or two.</span>
+          </p>
+        )}
+        {status === 'error' && (
+          <p className="notice notice--error">
+            <span>
+              Couldn’t send right now. Please email me at{' '}
+              <a href={`mailto:${CONTACT.email.address}`}>{CONTACT.email.address}</a>.
+            </span>
           </p>
         )}
       </div>
