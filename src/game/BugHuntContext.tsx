@@ -59,6 +59,8 @@ interface BugHuntValue {
   falseAlarms: number;
   /** Latest message for the status line, with a counter so repeats are announced. */
   message: { id: number; text: string } | null;
+  /** The most recent catch; `n` goes up by one each time. Null until a catch, and after a reset. */
+  lastCatch: { id: BugId; n: number } | null;
   isBugActive: (id: BugId) => boolean;
   isFound: (id: BugId) => boolean;
   /** Records a catch. Ignored unless the hunt is on and the bug is active. */
@@ -75,6 +77,7 @@ const BugHuntContext = createContext<BugHuntValue | null>(null);
 export function BugHuntProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PersistedState>(loadState);
   const [message, setMessage] = useState<BugHuntValue['message']>(null);
+  const [lastCatch, setLastCatch] = useState<BugHuntValue['lastCatch']>(null);
   const total = BUGS.length;
 
   useEffect(() => saveState(state), [state]);
@@ -89,6 +92,7 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
       if (!state.hunting || state.fixed || state.found.includes(id)) return;
       const found = [...state.found, id];
       setState({ ...state, found });
+      setLastCatch((c) => ({ id, n: (c?.n ?? 0) + 1 }));
       say(found.length === total ? FINAL_MESSAGE : CATCH_MESSAGE);
     },
     [state, total, say],
@@ -109,6 +113,7 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
 
   const reset = useCallback(() => {
     setState({ ...INITIAL, hunting: true });
+    setLastCatch(null);
     say('Fresh start. Ten bugs are back in place.');
   }, [say]);
 
@@ -126,6 +131,7 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
       fixed: state.fixed,
       falseAlarms: state.falseAlarms,
       message,
+      lastCatch,
       isBugActive,
       isFound,
       catchBug,
@@ -135,7 +141,7 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
       reset,
       setFixed,
     }),
-    [state, total, message, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed],
+    [state, total, message, lastCatch, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed],
   );
 
   return <BugHuntContext.Provider value={value}>{children}</BugHuntContext.Provider>;

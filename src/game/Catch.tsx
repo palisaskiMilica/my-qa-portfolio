@@ -6,7 +6,7 @@ import type { BugId } from './bugs';
 export function FoundTag({ id }: { id: BugId }) {
   const { isFound, fixed } = useBugHunt();
   if (!isFound(id) || fixed) return null;
-  return <span className="found-tag">Found</span>;
+  return <span className="found-tag" data-found-tag={id}>Found</span>;
 }
 
 interface CatchableProps {

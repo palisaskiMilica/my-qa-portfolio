@@ -5,8 +5,8 @@ header, intro and hunt bar, red for actions, white for reading, Tomorrow for tex
 Martian Mono for code and numbers, and one heavy block-letter mark. A flat green beetle crawls
 out of the "bug hunt" mark and runs off the screen on a wavy path, once after load
 and again when the hunt starts (`src/game/RunningBug.tsx`).
-The mark spells "bug hunt" in solid block letters, with red only inside the b and the g.
-The bar next to it counts the bugs found.
+The mark spells "bug hunt" in solid block letters, with red inside the b and the g.
+When a bug is caught, the beetle carries it into the mark and one of ten more slits lights red.
 
 Ten bugs are planted on purpose. Visitors start the hunt from the bar at the bottom,
 then click whatever looks wrong. Some bugs only show up when you test them, for
@@ -56,9 +56,9 @@ src/
     bugs.ts                bug registry (SPOILERS)
     BugHuntContext.tsx     game state, localStorage persistence, isBugActive(), catchBug()
     Catch.tsx              Catchable (click-to-report wrapper), FoundTag, useMedia
-    BlockMark.tsx          the "bug hunt" mark
+    BlockMark.tsx          the "bug hunt" mark and its ten slits
     HuntBar.tsx/.css       the bar at the bottom: start, progress, log, finish, reset
-    RunningBug.tsx/.css    the beetle that escapes from the mark
+    RunningBug.tsx/.css    the beetle: escapes from the mark, carries catches back
   styles/global.css        tokens, fonts, base styles, buttons, fields, tags
 ```
 

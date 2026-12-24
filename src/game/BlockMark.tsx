@@ -1,6 +1,7 @@
 /**
- * The "bug hunt" block-letter mark: solid letters, with red only in the closed
- * counters of the b and the g.
+ * The "bug hunt" block-letter mark: solid letters, with red in the closed
+ * counters of the b and the g. It is also the progress bar: every caught bug
+ * lights one more red slit, left to right.
  * Glyphs are drawn on a 20-unit grid (descender to 25), 2 units apart.
  * Drawn at whole pixels per unit (26 units tall → 52px) with crisp edges so
  * the letters stay sharp.
@@ -35,19 +36,50 @@ const LETTERS = layout('bug hunt');
 const COUNTERS = [13, 53];
 const RED = '#d81e2c';
 
+/** Ten slits, left to right, hidden until lit. They avoid the two red counters above. */
+const SLITS: { x: number; y: number; h: number }[] = [
+  { x: 5, y: 3, h: 14 }, // b stem
+  { x: 25, y: 6, h: 11 }, // u stem
+  { x: 33, y: 3, h: 14 }, // u opening
+  { x: 45, y: 6, h: 11 }, // g stem
+  { x: 71, y: 3, h: 14 }, // h stem
+  { x: 79, y: 6, h: 14 }, // h opening
+  { x: 99, y: 3, h: 14 }, // u opening
+  { x: 111, y: 6, h: 11 }, // n stem
+  { x: 119, y: 6, h: 14 }, // n opening
+  { x: 131, y: 3, h: 14 }, // t stem
+];
+const SLIT_WIDTH = 2;
+const VIEW = { x: -0.5, y: -0.5, w: 144, h: 26 };
+
+/** Where a slit's centre is on screen, at the mark's rendered size. */
+export function slitCenter(mark: Element, index: number): { x: number; y: number } | null {
+  const slit = SLITS[index];
+  const box = mark.getBoundingClientRect();
+  if (!slit || !box.width) return null;
+  const scale = box.width / VIEW.w;
+  return {
+    x: box.left + (slit.x + SLIT_WIDTH / 2 - VIEW.x) * scale,
+    y: box.top + (slit.y + slit.h / 2 - VIEW.y) * scale,
+  };
+}
+
 interface BlockMarkProps {
+  lit: number;
+  /** Blink the newest lit slit: it has just been reached. */
+  blink?: boolean;
   ink: string;
   height?: number;
   label?: string;
 }
 
-export function BlockMark({ ink, height = 52, label }: BlockMarkProps) {
+export function BlockMark({ lit, blink = false, ink, height = 52, label }: BlockMarkProps) {
   return (
     <svg
       className="block-mark"
-      viewBox="-0.5 -0.5 144 26"
+      viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
       shapeRendering="crispEdges"
-      style={{ height, width: (height * 144) / 26 }}
+      style={{ height, width: (height * VIEW.w) / VIEW.h }}
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       <g fill={ink}>
@@ -57,6 +89,17 @@ export function BlockMark({ ink, height = 52, label }: BlockMarkProps) {
       </g>
       {COUNTERS.map((x) => (
         <rect key={x} x={x} y={6} width={2} height={11} fill={RED} />
+      ))}
+      {SLITS.slice(0, lit).map((s, i) => (
+        <rect
+          key={s.x}
+          className={blink && i === lit - 1 ? 'block-mark__slit--new' : undefined}
+          x={s.x}
+          y={s.y}
+          width={SLIT_WIDTH}
+          height={s.h}
+          fill={RED}
+        />
       ))}
     </svg>
   );

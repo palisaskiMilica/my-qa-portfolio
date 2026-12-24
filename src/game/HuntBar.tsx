@@ -2,9 +2,67 @@ import { useEffect, useRef, useState } from 'react';
 import { FINAL_MESSAGE, useBugHunt } from './BugHuntContext';
 import { BlockMark } from './BlockMark';
 import { BUGS } from './bugs';
+import { ARRIVED_EVENT } from './RunningBug';
 import './HuntBar.css';
 
 const NIGHT = '#171410';
+/** Lights the slit even if the beetle never gets there. */
+const ARRIVAL_FALLBACK = 1500;
+const BLINK_TIME = 700;
+
+/**
+ * The found count as the mark shows it: it follows the real count, but each
+ * catch only lands when the beetle arrives (or the fallback runs out).
+ */
+function useDisplayedFound(): { displayedFound: number; blink: boolean } {
+  const { found, lastCatch } = useBugHunt();
+  const [displayed, setDisplayed] = useState(found.length);
+  const [blink, setBlink] = useState(false);
+  const fallbacks = useRef<number[]>([]);
+  const blinkTimer = useRef<number | undefined>(undefined);
+  const shown = useRef(found.length);
+
+  const clearTimers = () => {
+    fallbacks.current.forEach((t) => window.clearTimeout(t));
+    fallbacks.current = [];
+    window.clearTimeout(blinkTimer.current);
+  };
+
+  const land = (count: number) => {
+    if (count <= shown.current) return;
+    shown.current = count;
+    setDisplayed(count);
+    setBlink(true);
+    window.clearTimeout(blinkTimer.current);
+    blinkTimer.current = window.setTimeout(() => setBlink(false), BLINK_TIME);
+  };
+
+  useEffect(() => {
+    const onArrived = (e: Event) => land((e as CustomEvent<number>).detail);
+    window.addEventListener(ARRIVED_EVENT, onArrived);
+    return () => {
+      window.removeEventListener(ARRIVED_EVENT, onArrived);
+      clearTimers();
+    };
+    // `land` and `clearTimers` only use refs and state setters.
+  }, []);
+
+  useEffect(() => {
+    if (lastCatch) {
+      const count = found.length;
+      fallbacks.current.push(window.setTimeout(() => land(count), ARRIVAL_FALLBACK));
+      return;
+    }
+    // Reset: drop anything still on its way.
+    clearTimers();
+    shown.current = found.length;
+    setDisplayed(found.length);
+    setBlink(false);
+    // Runs per catch; `found` belongs to the same render as `lastCatch`.
+  }, [lastCatch]);
+
+  return { displayedFound: Math.min(displayed, found.length), blink };
+}
 
 function ResetButton() {
   const { reset } = useBugHunt();
@@ -31,6 +89,7 @@ function ResetButton() {
 /** The bug-hunt panel: a bar fixed to the bottom of the page, with an expandable log. */
 export function HuntBar() {
   const { found, total, hunting, complete, fixed, falseAlarms, message, start, stop, setFixed } = useBugHunt();
+  const { displayedFound, blink } = useDisplayedFound();
   const [open, setOpen] = useState(false);
   const discovered = BUGS.filter((bug) => found.includes(bug.id));
   const progress = Math.round((found.length / total) * 100);
@@ -99,7 +158,7 @@ export function HuntBar() {
     </button>
   );
 
-  if (complete) {
+  if (complete && displayedFound === total) {
     return (
       <aside className="hunt-bar is-done" aria-label="Bug hunt">
         {log}
@@ -133,7 +192,7 @@ export function HuntBar() {
           <div className="hunt-bar__actions">
             {found.length > 0 && logToggle}
             <button type="button" className="hunt-start" onClick={start}>
-              <BlockMark ink={NIGHT} />
+              <BlockMark lit={displayedFound} blink={blink} ink={NIGHT} />
               <span>{found.length > 0 ? 'Resume' : 'Start the hunt'}</span>
             </button>
           </div>
@@ -148,12 +207,14 @@ export function HuntBar() {
       <div className="hunt-bar__row">
         <div className="hunt-bar__status">
           <BlockMark
+            lit={displayedFound}
+            blink={blink}
             ink={NIGHT}
-            label="bug hunt"
+            label={`bug hunt, ${displayedFound} of ${total} slits lit`}
           />
           <div>
             <p className="hunt-bar__count">
-              {found.length} of {total} found
+              {displayedFound} of {total} found
             </p>
             <p role="status" aria-live="polite" key={message?.id} className="hunt-bar__msg">
               {message?.text ?? 'Click anything that looks wrong.'}

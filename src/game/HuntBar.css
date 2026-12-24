@@ -40,6 +40,8 @@
 }
 .hunt-start:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .block-mark { display: block; flex: none; }
+.block-mark__slit--new { animation: slit-blink 0.3s linear 2; }
+@keyframes slit-blink { 50% { opacity: 0.2; } }
 /* Whole pixels per grid unit keep the mark sharp: 1.5× on phones, 2× default, 3× on big screens. */
 @media (max-width: 600px) {
   .block-mark { height: 39px !important; width: 216px !important; }
