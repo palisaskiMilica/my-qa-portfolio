@@ -6,7 +6,7 @@
   align-items: start;
   padding: 24px 0;
 }
-.exp__head--drift { transform: translateY(6px) rotate(1deg); transform-origin: left top; } /* planted: bugs.ts › card-offset */
+.exp__head--drift { transform: translate(6px, 12px) rotate(2.5deg); transform-origin: left top; } /* planted: bugs.ts › card-offset */
 .exp__title { font-size: clamp(26px, 2.6vw, 32px); line-height: 1.15; font-weight: 700; }
 .exp__role { color: var(--muted); margin-top: 2px; }
 .exp__preview { margin-bottom: 12px; max-width: 28em; }
@@ -47,18 +47,20 @@
 .exp-cv__action { display: inline-flex; align-items: center; gap: 12px; }
 .cv-btn--nofocus:focus-visible { outline: none; } /* planted: bugs.ts › cv-focus */
 
-@media (max-width: 340px) {
-  .cv-btn { font-size: 18px; }
+/* Leaves room for the "Found" tag beside it. */
+@media (max-width: 400px) {
+  .cv-btn { padding: 0 16px; font-size: 17px; }
 }
 @media (max-width: 900px) {
   .exp__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
   .exp__toggle { grid-column: 2; justify-self: start; }
+  /* planted: bugs.ts › tags-clip */
+  .tags--clip { flex-wrap: nowrap; overflow: hidden; max-width: 240px; }
+  .tags--clip > .tag { flex-shrink: 0; }
 }
 @media (max-width: 640px) {
   .exp__row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .exp__head--drift { margin-bottom: 12px; } /* crooked, but clear of the text below */
   .exp__toggle { grid-column: 1; }
-  /* planted: bugs.ts › tags-clip */
-  .tags--clip { flex-wrap: nowrap; overflow: hidden; }
-  .tags--clip > .tag { flex-shrink: 0; }
 }
 .exp__tags .found-tag { flex: none; }

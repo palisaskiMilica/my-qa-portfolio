@@ -69,6 +69,9 @@ function SkillBrowser() {
   );
 }
 
+/** Quick-fill amounts: both limits, just under the maximum, and an ordinary value. */
+const SAMPLE_AMOUNTS = ['0.01', '250.00', '9,999.99', '10,000.00'];
+
 interface Exchange {
   response: FxResponse;
   ms: number;
@@ -129,6 +132,14 @@ function ApiTester() {
             <p id={`${uid}-amount-hint`} className="field__hint">
               Accepted: 0.01 to 10,000.00, up to 2 decimals
             </p>
+            <div className="api__try" role="group" aria-label="Try an amount">
+              <span aria-hidden="true">Try:</span>
+              {SAMPLE_AMOUNTS.map((sample) => (
+                <button key={sample} type="button" className="chip chip--small" onClick={() => setAmount(sample)}>
+                  {sample}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="api__pair">
             <div className="field">

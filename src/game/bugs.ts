@@ -43,11 +43,11 @@ export const BUGS: BugDefinition[] = [
   },
   {
     id: 'card-offset',
-    title: 'The Fireside entry is knocked off the grid',
+    title: 'The Fireside heading is crooked',
     concept: 'Visual regression',
-    catchRule: 'Caught by clicking the crooked entry.',
+    catchRule: 'Caught by clicking the crooked heading.',
     explanation:
-      'Its heading sat a few pixels low and slightly turned. Small, but it is exactly what visual diffs exist for.',
+      'Its heading sat too low and visibly tilted next to the other two. This is exactly what visual diffs exist for.',
   },
   {
     id: 'email-tld',
@@ -67,16 +67,16 @@ export const BUGS: BugDefinition[] = [
     id: 'amount-limit',
     title: '10,000.00 is rejected, though it is the documented maximum',
     concept: 'Boundary value analysis',
-    catchRule: 'Caught by sending exactly 10000.',
+    catchRule: 'Caught by sending exactly the documented maximum, 10,000.00.',
     explanation:
       'The limit check used ‘less than’ instead of ‘less than or equal’. Only a test exactly on the boundary shows it.',
   },
   {
     id: 'tags-clip',
-    title: 'Technology tags are cut off on small screens',
+    title: 'Technology tags are cut off on narrower screens',
     concept: 'Responsive testing',
-    catchRule: 'Caught by tapping a clipped tag row on a narrow screen.',
-    explanation: 'Below 640px the rows stopped wrapping and silently clipped the last tags. Desktop looked perfect.',
+    catchRule: 'Caught by tapping a clipped tag row on a narrower screen or window.',
+    explanation: 'Below 900px the tag rows stop wrapping and clip the last tags. A full-width desktop window looked perfect.',
   },
   {
     id: 'run-counter',

@@ -41,7 +41,9 @@ export function convert(
   to: Currency,
   options: { maxInclusive: boolean },
 ): FxResponse {
-  const amount = amountText.trim();
+  const trimmed = amountText.trim();
+  // Thousands separators are fine when they are in the right places: 10,000.00
+  const amount = /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(trimmed) ? trimmed.replace(/,/g, '') : trimmed;
   if (amount === '') {
     return { status: 400, body: { error: 'VALIDATION_ERROR', message: 'amount is required' } };
   }

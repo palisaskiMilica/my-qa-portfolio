@@ -2,9 +2,10 @@
   position: sticky;
   bottom: 0;
   z-index: 30;
-  background: var(--pink);
-  color: var(--night);
-  border-top: 2px solid var(--night);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--night);
+  color: var(--light);
+  box-shadow: 0 -6px 0 var(--pink);
 }
 .hunt-bar.is-done { background: var(--red); color: #fff; }
 .hunt-bar__row {
@@ -23,22 +24,24 @@
 .hunt-bar__msg { font-size: clamp(17px, 2.2vw, 1em); animation: msg-in 0.35s var(--ease); }
 @keyframes msg-in { from { opacity: 0; transform: translateY(4px); } }
 
+/* Shrinks before the buttons wrap, so "Reset" stays put when its label grows. */
+.hunt-bar__done { flex: 1 1 18em; }
 .hunt-bar__done h2 { font-size: clamp(36px, 6vw, 64px); line-height: 1; font-weight: 700; }
 .hunt-bar__done p { margin-top: 4px; }
 
+/* Wide and narrow versions of a label; "sr-narrow" stays readable for screen readers on phones. */
+.hunt-narrow { display: none; }
+
 .hunt-start {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 48px;
-  padding: 4px 0;
+  min-height: 44px;
+  padding: 0 18px;
   border: 0;
-  background: none;
-  color: inherit;
+  background: var(--red);
+  color: #fff;
   font-weight: 700;
   white-space: nowrap;
 }
-.hunt-start:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.hunt-start:hover { background: #fff; color: var(--red-text); }
 .block-mark { display: block; flex: none; }
 .block-mark__slit--new { animation: slit-blink 0.3s linear 2; }
 @keyframes slit-blink { 50% { opacity: 0.2; } }
@@ -70,11 +73,10 @@
   font-weight: 700;
 }
 .hunt-button:hover { background: #fff; color: var(--red-text); }
-.hunt-bar :focus-visible { outline-color: var(--red-text); }
+.hunt-bar :focus-visible { outline-color: var(--pink); }
 .hunt-bar.is-done :focus-visible { outline-color: #fff; }
 
-.hunt-log { border-bottom: 2px solid rgb(23 20 16 / 0.2); max-height: min(60vh, 520px); overflow-y: auto; }
-.is-done .hunt-log { border-bottom-color: rgb(255 255 255 / 0.35); }
+.hunt-log { background: var(--night); color: var(--light); border-bottom: 2px solid rgb(255 240 244 / 0.25); max-height: min(60vh, 520px); overflow-y: auto; }
 .hunt-log__inner { max-width: var(--max); margin: 0 auto; padding: 22px var(--pad) 18px; display: grid; gap: 16px; }
 .hunt-log__intro { max-width: 36em; }
 .hunt-log__muted { color: inherit; }
@@ -93,15 +95,36 @@
   font-size: 15px;
   line-height: 1.3;
 }
-.is-done .hunt-log__concept { background: #fff; color: var(--red-text); }
 .hunt-log__text { font-size: 17px; }
-.hunt-log__actions { display: flex; gap: 24px; }
+.hunt-log__actions { display: flex; align-items: center; gap: 24px; }
 
+/* Phones: one compact row, about 64px tall */
 @media (max-width: 600px) {
-  .hunt-bar__status { gap: 12px; }
-  .hunt-bar__status { gap: 10px; flex-wrap: wrap; }
-  .hunt-bar__row { padding-top: 10px; padding-bottom: 12px; }
+  .hunt-wide { display: none; }
+  .hunt-narrow { display: inline; }
+  .hunt-sr-narrow {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hunt-bar__row { flex-wrap: nowrap; padding-top: 10px; padding-bottom: 10px; gap: 12px; }
+  .hunt-bar__status { gap: 10px; }
+  .hunt-bar__count { font-size: 16px; white-space: nowrap; }
+  .hunt-bar__actions { flex-wrap: nowrap; gap: 14px; }
+  .hunt-toggle, .hunt-link { white-space: nowrap; }
+  .is-idle .hunt-bar__actions { width: 100%; }
+  .is-idle .block-mark { margin-right: auto; }
+  .hunt-bar__done { flex: none; }
+  .hunt-bar__done h2 { font-size: 28px; white-space: nowrap; }
 }
-@media (max-width: 400px) {
-  .hunt-start { flex-wrap: wrap; gap: 6px 14px; }
+/* No room for the 1.5x mark: the 1x size is just as sharp. */
+@media (max-width: 359px) {
+  .block-mark { height: 26px !important; width: 144px !important; }
+}
+@media (max-width: 420px) {
+  .is-paused .block-mark { height: 26px !important; width: 144px !important; }
 }

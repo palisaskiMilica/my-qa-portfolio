@@ -10,7 +10,7 @@ const CV_REQUEST = 'Hi Milica, I’d like to see your full CV. ';
 
 export function Experience() {
   const { isBugActive, catchBug } = useBugHunt();
-  const narrow = useMedia('(max-width: 640px)');
+  const narrow = useMedia('(max-width: 900px)');
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -37,7 +37,7 @@ export function Experience() {
           const isFireside = entry.id === 'fireside';
           // PLANTED BUG: card-offset — the Fireside heading is knocked off the shared grid.
           const drift = isFireside && isBugActive('card-offset') ? ' exp__head--drift' : '';
-          // PLANTED BUG: tags-clip — tag rows stop wrapping and clip on small screens.
+          // PLANTED BUG: tags-clip — tag rows stop wrapping and clip on narrower screens.
           const clip = isBugActive('tags-clip');
 
           return (

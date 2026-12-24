@@ -1,7 +1,7 @@
 # Quality is never accidental.
 
 A portfolio for a Senior QA Engineer in the style of painted sign lettering: a pink
-header, intro and hunt bar, red for actions, white for reading, Tomorrow for text,
+header and intro, a dark hunt bar, red for actions, white for reading, Tomorrow for text,
 Martian Mono for code and numbers, and one heavy block-letter mark. A flat green beetle crawls
 out of the "bug hunt" mark and runs off the screen on a wavy path, once after load
 and again when the hunt starts (`src/game/RunningBug.tsx`).
@@ -81,11 +81,11 @@ src/
 | # | Where | What | How it's caught |
 |---|---|---|---|
 | 1 | Header | The Mindset link goes to the Toolkit section | Use the link |
-| 2 | Experience | The Fireside heading is knocked off the grid | Click it |
+| 2 | Experience | The Fireside heading is crooked: too low and tilted | Click it |
 | 3 | Contact | The email field accepts `name@company` (no domain ending) | Submit such an address |
 | 4 | Contact | An invalid submit shows "Message sent successfully" | Click the message |
-| 5 | Currency API | `10000` is rejected although 10,000.00 is the documented max | Send exactly 10000 |
-| 6 | Experience | Under 640px the tag rows clip instead of wrapping | Tap a clipped row |
+| 5 | Currency API | 10,000.00 is rejected although it is the documented maximum | Send exactly 10,000.00 (there is a quick-fill button; `10000` works too) |
+| 6 | Experience | At 900px and below the tag rows clip instead of wrapping | Tap a clipped row on a narrower screen or window |
 | 7 | Test run panel | Running twice gives 249 passed out of 248 | Click the passed count |
 | 8 | Experience | "Request my full CV" has no keyboard focus outline | Tab to it |
 | 9 | Footer | "Quality is *rarely* accidental." contradicts the headline | Click it |

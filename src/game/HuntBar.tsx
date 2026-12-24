@@ -5,7 +5,7 @@ import { BUGS } from './bugs';
 import { ARRIVED_EVENT } from './RunningBug';
 import './HuntBar.css';
 
-const NIGHT = '#171410';
+const PINK = '#ffc4d6';
 /** Lights the slit even if the beetle never gets there. */
 const ARRIVAL_FALLBACK = 1500;
 const BLINK_TIME = 700;
@@ -81,7 +81,14 @@ function ResetButton() {
   };
   return (
     <button type="button" className={`hunt-link ${armed ? 'is-armed' : ''}`} onClick={click}>
-      {armed ? 'Click again to reset' : 'Reset'}
+      {armed ? (
+        <>
+          <span className="hunt-wide">Click again to reset</span>
+          <span className="hunt-narrow">Tap again</span>
+        </>
+      ) : (
+        'Reset'
+      )}
     </button>
   );
 }
@@ -92,7 +99,14 @@ export function HuntBar() {
   const { displayedFound, blink } = useDisplayedFound();
   const [open, setOpen] = useState(false);
   const discovered = BUGS.filter((bug) => found.includes(bug.id));
+  const done = complete && displayedFound === total;
   const progress = Math.round((found.length / total) * 100);
+
+  const shipButton = (
+    <button type="button" className="hunt-button" onClick={() => setFixed(!fixed)} aria-pressed={fixed}>
+      {fixed ? 'Restore the bugs' : 'Ship the fixes'}
+    </button>
+  );
 
   const log = (
     <div id="hunt-log" className="hunt-log" hidden={!open}>
@@ -135,6 +149,8 @@ export function HuntBar() {
           </ol>
         )}
         <div className="hunt-log__actions">
+          {/* On phones the bar has no room for it, so it lives here. */}
+          {done && <span className="hunt-narrow">{shipButton}</span>}
           <ResetButton />
           {hunting && !complete && (
             <button type="button" className="hunt-link" onClick={stop}>
@@ -154,24 +170,25 @@ export function HuntBar() {
       aria-controls="hunt-log"
       onClick={() => setOpen((o) => !o)}
     >
-      {open ? 'Close log' : 'Bug log'}
+      <span className="hunt-wide">{open ? 'Close log' : 'Bug log'}</span>
+      <span className="hunt-narrow">{open ? 'Close' : 'Log'}</span>
     </button>
   );
 
-  if (complete && displayedFound === total) {
+  if (done) {
     return (
       <aside className="hunt-bar is-done" aria-label="Bug hunt">
         {log}
         <div className="hunt-bar__row">
           <div className="hunt-bar__done">
             <h2>All clear.</h2>
-            <p role="status">{FINAL_MESSAGE}</p>
+            <p role="status" className="hunt-sr-narrow">
+              {FINAL_MESSAGE}
+            </p>
           </div>
           <div className="hunt-bar__actions">
             {logToggle}
-            <button type="button" className="hunt-button" onClick={() => setFixed(!fixed)} aria-pressed={fixed}>
-              {fixed ? 'Restore the bugs' : 'Ship the fixes'}
-            </button>
+            <span className="hunt-wide">{shipButton}</span>
             <ResetButton />
           </div>
         </div>
@@ -181,19 +198,25 @@ export function HuntBar() {
 
   if (!hunting) {
     return (
-      <aside className="hunt-bar" aria-label="Bug hunt">
+      <aside className={`hunt-bar is-idle ${found.length > 0 ? 'is-paused' : ''}`} aria-label="Bug hunt">
         {log}
         <div className="hunt-bar__row">
-          <p>
+          <p className="hunt-sr-narrow">
             {found.length > 0
               ? `Hunt paused. ${found.length} of ${total} found.`
               : 'This page has ten bugs on purpose.'}
           </p>
           <div className="hunt-bar__actions">
+            <BlockMark lit={displayedFound} blink={blink} ink={PINK} />
             {found.length > 0 && logToggle}
             <button type="button" className="hunt-start" onClick={start}>
-              <BlockMark lit={displayedFound} blink={blink} ink={NIGHT} />
-              <span>{found.length > 0 ? 'Resume' : 'Start the hunt'}</span>
+              {found.length > 0 ? (
+                'Resume'
+              ) : (
+                <>
+                  Start<span className="hunt-wide"> the hunt</span>
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -209,14 +232,19 @@ export function HuntBar() {
           <BlockMark
             lit={displayedFound}
             blink={blink}
-            ink={NIGHT}
+            ink={PINK}
             label={`bug hunt, ${displayedFound} of ${total} slits lit`}
           />
           <div>
             <p className="hunt-bar__count">
-              {displayedFound} of {total} found
+              <span className="hunt-sr-narrow">
+                {displayedFound} of {total} found
+              </span>
+              <span className="hunt-narrow" aria-hidden="true">
+                {displayedFound}/{total}
+              </span>
             </p>
-            <p role="status" aria-live="polite" key={message?.id} className="hunt-bar__msg">
+            <p role="status" aria-live="polite" key={message?.id} className="hunt-bar__msg hunt-sr-narrow">
               {message?.text ?? 'Click anything that looks wrong.'}
             </p>
           </div>
