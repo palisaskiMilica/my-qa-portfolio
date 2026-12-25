@@ -73,7 +73,10 @@ function TestRunner({ broken, narrow }: { broken: boolean; narrow: boolean }) {
         </div>
       </dl>
       <p className="run__log">
-        {running ? `Running ${TOTAL_TESTS} tests...` : failed ? `Failed: ${FLAKY_TEST}` : 'All green. Probably.'}
+        {/* Starts with the total, so run-counter can be spotted on phones, where runner-clip hides the Total column. */}
+        {running
+          ? `Running ${TOTAL_TESTS} tests...`
+          : `${TOTAL_TESTS} tests run. ${failed ? `Failed: ${FLAKY_TEST}` : 'All green. Probably.'}`}
       </p>
       <div className="run__foot">
         <button type="button" className="btn btn--small" onClick={rerun} disabled={running}>
