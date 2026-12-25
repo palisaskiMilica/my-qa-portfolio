@@ -97,7 +97,7 @@ src/
 | 1 | Header | The Mindset link goes to the Toolkit section | Use the link |
 | 2 | Experience | The Fireside heading is crooked: too low and tilted | Click it |
 | 3 | Contact | The email field accepts `name@company` (no domain ending) | Submit such an address |
-| 4 | Contact | An invalid submit shows "Message sent successfully" | Click the message |
+| 4 | Contact | An invalid submit, empty or with `name@company`, shows "Message sent successfully" | Click the message |
 | 5 | Currency API | 10,000.00 is rejected although it is the documented maximum | Send exactly 10,000.00 (there is a quick-fill button; `10000` works too) |
 | 6 | Test run panel | At 900px and below the panel is cut off on the right | Tap the cut-off panel on a narrow screen or window |
 | 7 | Test run panel | Running twice gives 249 passed out of 248 | Click the passed count |

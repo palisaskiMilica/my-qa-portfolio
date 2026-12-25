@@ -180,17 +180,11 @@ function ContactForm() {
         {(status === 'invalid' || (status === 'fake' && !showFake)) && (
           <p className="notice notice--error">Please fix the highlighted fields.</p>
         )}
-        {status === 'fake' && showFake && (
-          // PLANTED BUG: false-success — the misleading message itself.
+        {(status === 'fake' || status === 'badEmail') && showFake && (
+          // PLANTED BUG: false-success — the misleading message itself, after errors or an accepted bad address.
           <p className="notice notice--ok">
             <Check size={16} />
             <Catchable bug="false-success">Message sent successfully.</Catchable> <FoundTag id="false-success" />
-          </p>
-        )}
-        {status === 'badEmail' && hunting && isBugActive('email-tld') && (
-          <p className="notice notice--ok">
-            <Check size={16} />
-            <span>Message sent successfully.</span>
           </p>
         )}
         {status === 'hunt' && hunting && (

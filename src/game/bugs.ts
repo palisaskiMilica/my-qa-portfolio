@@ -84,8 +84,8 @@ export const BUGS: BugDefinition[] = [
     id: 'false-success',
     title: 'A failed submit still says ‘Message sent’',
     concept: 'Misleading feedback',
-    catchRule: 'Caught by clicking the success message shown next to field errors.',
-    explanation: 'Errors and a success message appeared together. People trust the green message and leave.',
+    catchRule: 'Caught by clicking the success message after a submit that should have failed.',
+    explanation: 'The form said ‘Message sent successfully’ when nothing was sent. People trust that message and leave.',
     hints: [
       'Try the contact form the lazy way.',
       'Submit it empty, and read every message you get.',
