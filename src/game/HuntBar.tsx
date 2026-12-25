@@ -174,6 +174,7 @@ export function HuntBar() {
   const hintButton = useRef<HTMLButtonElement>(null);
   const hintShown = hintOpen && hunting && !complete && hintBug !== null;
   const typing = useTyping();
+  const mobile = useMedia('(max-width: 600px), (hover: none) and (pointer: coarse)');
   const [nudged, clearNudge] = useNudge(hintShown || typing);
   // Never in the "All clear." state.
   const hidden = typing && !complete ? 'is-hidden-for-keyboard' : '';
@@ -330,6 +331,7 @@ export function HuntBar() {
   }
 
   if (!hunting) {
+    const mark = <BlockMark lit={displayedFound} blink={blink} ink={PINK} />;
     return (
       <aside className={`hunt-bar is-idle ${found.length > 0 ? 'is-paused' : ''} ${hidden}`} aria-label="Bug hunt">
         {log}
@@ -340,7 +342,19 @@ export function HuntBar() {
               : `This page has ${inWords(total)} bugs on purpose.`}
           </p>
           <div className="hunt-bar__actions">
-            <BlockMark lit={displayedFound} blink={blink} ink={PINK} />
+            {/* On phones and tablets the mark starts the hunt too. */}
+            {mobile ? (
+              <button
+                type="button"
+                className="hunt-mark"
+                aria-label={found.length > 0 ? 'Resume the bug hunt' : 'Start the bug hunt'}
+                onClick={start}
+              >
+                {mark}
+              </button>
+            ) : (
+              mark
+            )}
             {found.length > 0 && logToggle}
             <button type="button" className="hunt-start" onClick={start}>
               {found.length > 0 ? (

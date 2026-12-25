@@ -50,6 +50,15 @@
   white-space: nowrap;
 }
 .hunt-start:hover { background: #fff; color: var(--red-text); }
+.hunt-mark {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
 .block-mark { display: block; flex: none; }
 .block-mark__slit--new { animation: slit-blink 0.3s linear 2; }
 @keyframes slit-blink { 50% { opacity: 0.2; } }
@@ -132,7 +141,7 @@
   .hunt-bar__actions { flex-wrap: nowrap; gap: 14px; }
   .hunt-toggle, .hunt-link { white-space: nowrap; }
   .is-idle .hunt-bar__actions { width: 100%; }
-  .is-idle .block-mark { margin-right: auto; }
+  .is-idle .hunt-mark { margin-right: auto; }
   .hunt-bar__done { flex: none; }
   .hunt-bar__done h2 { font-size: 28px; white-space: nowrap; }
 }
