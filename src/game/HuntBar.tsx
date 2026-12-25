@@ -377,6 +377,7 @@ export function HuntBar() {
       <div className="hunt-bar__row">
         <div className="hunt-bar__status">
           <BlockMark
+            active
             lit={displayedFound}
             blink={blink}
             ink={PINK}

@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 /**
  * The "bug hunt" block-letter mark: solid letters, with red in the closed
  * counters of the b and the g. It is also the progress bar: every caught bug
@@ -72,12 +74,15 @@ interface BlockMarkProps {
   ink: string;
   height?: number;
   label?: string;
+  /** The hunt is on: the mark glows and a shine runs over the letters. */
+  active?: boolean;
 }
 
-export function BlockMark({ lit, blink = false, ink, height = 52, label }: BlockMarkProps) {
+export function BlockMark({ lit, blink = false, ink, height = 52, label, active = false }: BlockMarkProps) {
+  const clipId = useId();
   return (
     <svg
-      className="block-mark"
+      className={`block-mark${active ? ' is-active' : ''}`}
       viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`}
       shapeRendering="crispEdges"
       style={{ height, width: (height * VIEW.w) / VIEW.h }}
@@ -88,6 +93,18 @@ export function BlockMark({ lit, blink = false, ink, height = 52, label }: Block
           <path key={g.x} d={g.d} transform={`translate(${g.x} 0)`} fillRule="evenodd" />
         ))}
       </g>
+      {active && (
+        <>
+          <clipPath id={clipId}>
+            {LETTERS.map((g) => (
+              <path key={g.x} d={g.d} transform={`translate(${g.x} 0)`} clipRule="evenodd" />
+            ))}
+          </clipPath>
+          <g clipPath={`url(#${clipId})`}>
+            <path className="block-mark__shine" d="M8 -1H26L18 26H0Z" fill="#fff" />
+          </g>
+        </>
+      )}
       {COUNTERS.map((x) => (
         <rect key={x} x={x} y={6} width={2} height={11} fill={RED} />
       ))}

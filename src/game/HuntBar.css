@@ -60,6 +60,21 @@
   background: none;
 }
 .block-mark { display: block; flex: none; }
+/* The hunt is on: a breathing glow, and a shine across the letters every few seconds. */
+.block-mark.is-active {
+  filter: drop-shadow(0 0 5px rgb(255 120 165 / 0.9));
+  animation: mark-glow 1.8s ease-in-out infinite alternate;
+}
+.block-mark__shine { transform: translateX(-30px); animation: mark-shine 3.2s ease-in-out infinite; }
+@keyframes mark-glow {
+  from { filter: drop-shadow(0 0 2px rgb(255 120 165 / 0.5)); }
+  to { filter: drop-shadow(0 0 9px rgb(255 120 165 / 1)); }
+}
+/* In the mark's own units: it is 144 wide. */
+@keyframes mark-shine {
+  0% { transform: translateX(-30px); }
+  45%, 100% { transform: translateX(150px); }
+}
 .block-mark__slit--new { animation: slit-blink 0.3s linear 2; }
 @keyframes slit-blink { 50% { opacity: 0.2; } }
 /* Whole pixels per grid unit keep the mark sharp: 1.5× on phones, 2× default, 3× on big screens. */
