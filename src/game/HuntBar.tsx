@@ -281,12 +281,13 @@ export function HuntBar() {
         <div className="hunt-log__actions">
           {/* On phones the bar has no room for it, so it lives here. */}
           {done && <span className="hunt-narrow">{shipButton}</span>}
-          <ResetButton />
           {hunting && !complete && (
             <button type="button" className="hunt-link" onClick={stop}>
               Pause the hunt
             </button>
           )}
+          {/* Last, because its label changes width: iPhone Safari cut off a button it pushed aside. */}
+          <ResetButton />
         </div>
       </div>
     </div>
