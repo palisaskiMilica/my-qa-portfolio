@@ -1,0 +1,60 @@
+.hint-card {
+  position: absolute;
+  right: var(--pad);
+  bottom: calc(100% + 18px); /* clear of the bar's pink edge */
+  width: calc(100% - 2 * var(--pad));
+  max-width: 420px;
+  padding: 16px 18px 18px;
+  border: 2px solid #ffc4d6;
+  background: #171410;
+  color: #fff0f4;
+  cursor: auto;
+  animation: hint-in 0.25s var(--ease);
+}
+@keyframes hint-in { from { opacity: 0; transform: translateY(10px); } }
+.hunt-bar .hint-card:focus { outline: none; } /* focused by script; its buttons show their own focus */
+.hint-card__step { padding-right: 40px; color: #ffc4d6; font-family: var(--mono); font-size: 15px; font-weight: 700; }
+.hint-card__text { margin-top: 6px; padding-right: 20px; line-height: 1.4; }
+.hint-card__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.hint-card__button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #ffc4d6;
+  background: none;
+  color: #fff0f4;
+  font-size: 17px;
+  font-weight: 700;
+}
+.hint-card__button[aria-disabled='true'] { border-color: rgb(255 240 244 / 0.35); color: rgb(255 240 244 / 0.75); cursor: default; }
+.hint-card__close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+@media (hover: hover) {
+  .hint-card__button:not([aria-disabled='true']):hover { background: #ffc4d6; color: #171410; }
+  .hint-card__close:hover { color: #ffc4d6; }
+}
+
+/* The dark band keeps the pink dashes visible on the pink header and intro. */
+.hint-target {
+  outline: 3px dashed #ffc4d6;
+  outline-offset: 6px;
+  box-shadow: 0 0 0 11px #171410;
+  animation: hint-pulse 0.8s ease-in-out infinite;
+}
+@keyframes hint-pulse { 50% { outline-color: rgb(255 196 214 / 0.35); } }
+
+/* Phones: both buttons side by side */
+@media (max-width: 600px) {
+  .hint-card { padding: 12px 14px 14px; }
+  .hint-card__actions { gap: 8px; }
+  .hint-card__button { padding: 0 9px; font-size: 15px; }
+}

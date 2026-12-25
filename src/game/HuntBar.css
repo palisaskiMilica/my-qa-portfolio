@@ -9,6 +9,7 @@
 }
 .hunt-bar.is-done { background: var(--red); color: #fff; }
 .hunt-bar__row {
+  position: relative; /* the hint card sits on top of it */
   max-width: var(--max);
   margin: 0 auto;
   padding: 12px var(--pad);
@@ -62,6 +63,13 @@
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+/* A nudge after a minute without a catch: two pulses, then it just stays pink. */
+.hunt-hint.is-nudged { color: var(--pink); animation: hint-nudge 0.8s var(--ease) 2; }
+@keyframes hint-nudge {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgb(255 196 214 / 0.8); }
+  40% { transform: scale(1.18); }
+  100% { transform: scale(1); box-shadow: 0 0 0 14px rgb(255 196 214 / 0); }
 }
 .hunt-link.is-armed { font-weight: 700; }
 .hunt-button {
@@ -126,5 +134,13 @@
   .block-mark { height: 26px !important; width: 144px !important; }
 }
 @media (max-width: 420px) {
-  .is-paused .block-mark { height: 26px !important; width: 144px !important; }
+  .is-paused .block-mark,
+  .is-hunting .hunt-bar__status .block-mark { height: 26px !important; width: 144px !important; }
+}
+/* While hunting the bar stays one row: long messages wrap beside the buttons, not above them. */
+.is-hunting .hunt-bar__row,
+.is-hunting .hunt-bar__actions { flex-wrap: nowrap; }
+.is-hunting .hunt-bar__actions { flex: none; }
+@media (min-width: 601px) and (max-width: 900px) {
+  .is-hunting .hunt-bar__status .block-mark { height: 39px !important; width: 216px !important; }
 }

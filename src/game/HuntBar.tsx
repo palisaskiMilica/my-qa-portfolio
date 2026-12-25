@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { FINAL_MESSAGE, inWords, useBugHunt } from './BugHuntContext';
+import { FINAL_MESSAGE, MAX_HINT, inWords, useBugHunt } from './BugHuntContext';
 import { BlockMark } from './BlockMark';
+import { HintCard, pointAt } from './HintCard';
 import { BUGS } from './bugs';
 import { ARRIVED_EVENT } from './RunningBug';
 import './HuntBar.css';
@@ -12,6 +13,8 @@ const PINK = '#ffc4d6';
 /** Lights the slit even if the ladybug never gets there. */
 const ARRIVAL_FALLBACK = 1500;
 const BLINK_TIME = 700;
+/** This long without a catch, and the Hint button asks for attention. */
+const NUDGE_AFTER = 60_000;
 
 /**
  * The found count as the mark shows it: it follows the real count, but each
@@ -96,15 +99,69 @@ function ResetButton() {
   );
 }
 
+/** True once per catch, after a minute without the next one. Waits while `paused`. */
+function useNudge(paused: boolean): [boolean, () => void] {
+  const { hunting, complete, lastCatch, nudge } = useBugHunt();
+  const [nudged, setNudged] = useState(false);
+  const spent = useRef(false);
+
+  // Declared first, so a new catch frees the nudge before the timer below looks at it.
+  useEffect(() => {
+    spent.current = false;
+    setNudged(false);
+  }, [lastCatch]);
+
+  useEffect(() => {
+    if (!hunting || complete || paused || spent.current) return;
+    const timer = window.setTimeout(() => {
+      spent.current = true;
+      setNudged(true);
+      nudge();
+    }, NUDGE_AFTER);
+    return () => window.clearTimeout(timer);
+  }, [hunting, complete, paused, lastCatch, nudge]);
+
+  return [nudged, () => setNudged(false)];
+}
+
 /** The bug-hunt panel: a bar fixed to the bottom of the page, with an expandable log. */
 export function HuntBar() {
-  const { found, total, skipped, hunting, complete, fixed, falseAlarms, message, start, stop, setFixed } = useBugHunt();
+  const { found, total, skipped, hunting, complete, fixed, falseAlarms, message, start, stop, setFixed, hintBug, hintLevel, hintsUsed, nextHint } = useBugHunt();
   const { displayedFound, blink } = useDisplayedFound();
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const [hintOpen, setHintOpen] = useState(false);
+  const hintButton = useRef<HTMLButtonElement>(null);
+  const hintShown = hintOpen && hunting && !complete && hintBug !== null;
+  const [nudged, clearNudge] = useNudge(hintShown);
+
+  // Catching the hinted bug (or pausing) closes the card for good, not just until the next hint.
+  useEffect(() => {
+    if (!hintShown) setHintOpen(false);
+  }, [hintShown]);
+
+  // The last hint also shows the place, again each time the card is reopened.
+  useEffect(() => {
+    const bug = BUGS.find((b) => b.id === hintBug);
+    if (hintShown && hintLevel === MAX_HINT && bug) pointAt(bug.hintTarget);
+  }, [hintShown, hintBug, hintLevel]);
+
+  const pressHint = () => {
+    clearNudge();
+    setOpen(false);
+    setHintOpen(true);
+    // Reopening the card shows the current hint again; only a new one counts.
+    if (hintShown || hintLevel === 0) nextHint();
+  };
+
+  const closeHint = () => {
+    setHintOpen(false);
+    hintButton.current?.focus();
+  };
 
   useEffect(() => {
     const onOpenLog = () => {
+      setHintOpen(false);
       setOpen(true);
       toggle.current?.focus();
     };
@@ -145,6 +202,10 @@ export function HuntBar() {
           <div>
             <dt>False alarms</dt>
             <dd>{falseAlarms}</dd>
+          </div>
+          <div>
+            <dt>Hints used</dt>
+            <dd>{hintsUsed}</dd>
           </div>
         </dl>
         {skipped.length > 0 && (
@@ -188,7 +249,10 @@ export function HuntBar() {
       className="hunt-toggle"
       aria-expanded={open}
       aria-controls="hunt-log"
-      onClick={() => setOpen((o) => !o)}
+      onClick={() => {
+        setHintOpen(false);
+        setOpen((o) => !o);
+      }}
     >
       <span className="hunt-wide">{open ? 'Close log' : 'Bug log'}</span>
       <span className="hunt-narrow">{open ? 'Close' : 'Log'}</span>
@@ -269,7 +333,21 @@ export function HuntBar() {
             </p>
           </div>
         </div>
-        <div className="hunt-bar__actions">{logToggle}</div>
+        <div className="hunt-bar__actions">
+          {!complete && (
+            <button
+              ref={hintButton}
+              type="button"
+              className={`hunt-toggle hunt-hint ${nudged ? 'is-nudged' : ''}`}
+              aria-expanded={hintShown}
+              onClick={pressHint}
+            >
+              Hint
+            </button>
+          )}
+          {logToggle}
+        </div>
+        {hintShown && <HintCard onClose={closeHint} />}
       </div>
     </aside>
   );

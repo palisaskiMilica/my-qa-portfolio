@@ -65,6 +65,7 @@ src/
     Catch.tsx              Catchable (click-to-report wrapper), FoundTag, useMedia
     BlockMark.tsx          the "bug hunt" mark and its ten slits
     HuntBar.tsx/.css       the bar at the bottom: start, progress, log, finish, reset
+    HintCard.tsx/.css      the hint card above the bar, and the outline of the third hint
     AllClearDialog.tsx/.css  the popup after the last catch
     RunningBug.tsx/.css    the ladybug: escapes from the mark, carries catches back
   styles/global.css        tokens, fonts, base styles, buttons, fields, tags
@@ -78,6 +79,9 @@ src/
 - During the hunt, `Catchable` turns suspect text into buttons. Real bugs and decoys
   look the same, so the buttons give nothing away. Clicking a decoy counts as a false
   alarm. A bug that has to be tested is caught the moment its defect happens.
+- **Hint** gives up to three hints per bug: where, what to try, the exact answer. The texts and
+  the area to outline live with each bug in `bugs.ts`. Every hint revealed is counted. After a
+  minute without a catch the button asks for attention, once per catch.
 - Catching the last bug opens a celebration popup, once per hunt (`src/game/AllClearDialog.tsx`).
 - When a visitor finishes, **Ship the fixes** turns every bug off. This also proves
   that the correct behaviour sits next to each bug.

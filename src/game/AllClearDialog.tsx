@@ -11,6 +11,7 @@ const TEXT = {
   title: 'You got them all!',
   body: (n: number) =>
     `${n} out of ${n}. Kudos for those eagle eyes, and thank you for playing. Now let me do the same for your product.`,
+  hints: (n: number) => (n === 0 ? 'No hints. Impressive!' : `Found with ${n} hint${n === 1 ? '' : 's'}.`),
   talk: 'Let’s talk',
   log: 'See what you found',
   close: 'Close',
@@ -39,7 +40,7 @@ function LightingMark() {
  * in response to a catch: never on load, and never for "Ship the fixes".
  */
 export function AllClearDialog() {
-  const { lastCatch, complete, celebrated, markCelebrated, total } = useBugHunt();
+  const { lastCatch, complete, celebrated, markCelebrated, total, hintsUsed } = useBugHunt();
   const [open, setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const primary = useRef<HTMLButtonElement>(null);
@@ -84,7 +85,7 @@ export function AllClearDialog() {
       ref={dialog}
       className="all-clear"
       aria-labelledby="all-clear-title"
-      aria-describedby="all-clear-text"
+      aria-describedby="all-clear-text all-clear-hints"
       onClose={() => setOpen(false)}
     >
       {open && (
@@ -95,6 +96,9 @@ export function AllClearDialog() {
               {TEXT.title}
             </h2>
             <p id="all-clear-text">{TEXT.body(total)}</p>
+            <p id="all-clear-hints" className="all-clear__hints">
+              {TEXT.hints(hintsUsed)}
+            </p>
             <div className="all-clear__actions">
               <button ref={primary} type="button" className="all-clear__button is-primary" onClick={talk}>
                 {TEXT.talk}

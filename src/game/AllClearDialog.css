@@ -27,6 +27,7 @@
   line-height: 1;
   text-wrap: balance;
 }
+.all-clear__hints { margin-top: 12px; color: #ffc4d6; font-weight: 700; }
 .all-clear__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .all-clear__button {
   min-height: 48px;

@@ -10,8 +10,14 @@ interface PersistedState {
   fixed: boolean;
   /** The celebration popup has been shown for this hunt. */
   celebrated: boolean;
+  /** The bug the hints are about, and how many of its three hints are showing. */
+  hintBug: BugId | null;
+  hintLevel: number;
+  /** Every hint revealed in this hunt. */
+  hintsUsed: number;
 }
 
+export const MAX_HINT = 3;
 const STORAGE_KEY = 'qa-portfolio.bug-hunt.v2';
 const KEYBOARD_ONLY: BugId[] = BUGS.filter((bug) => bug.needsKeyboard).map((bug) => bug.id);
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -32,10 +38,24 @@ export function inWords(n: number): string {
   return NUMBER_WORDS[n] ?? String(n);
 }
 
-const INITIAL: PersistedState = { found: [], hunting: false, falseAlarms: 0, fixed: false, celebrated: false };
+const INITIAL: PersistedState = {
+  found: [],
+  hunting: false,
+  falseAlarms: 0,
+  fixed: false,
+  celebrated: false,
+  hintBug: null,
+  hintLevel: 0,
+  hintsUsed: 0,
+};
 
 function isBugId(value: unknown): value is BugId {
   return typeof value === 'string' && BUG_IDS.has(value);
+}
+
+/** A whole number from 0 up; anything else counts as 0. */
+function toCount(value: unknown): number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0;
 }
 
 /** Reads saved progress defensively: bad or foreign data falls back to a fresh game. */
@@ -47,11 +67,13 @@ function loadState(): PersistedState {
     if (typeof data !== 'object' || data === null) return INITIAL;
     const d = data as Record<string, unknown>;
     const found = Array.isArray(d.found) ? [...new Set(d.found.filter(isBugId))] : [];
-    const falseAlarms =
-      typeof d.falseAlarms === 'number' && Number.isInteger(d.falseAlarms) && d.falseAlarms >= 0 ? d.falseAlarms : 0;
+    const hintBug = isBugId(d.hintBug) && !found.includes(d.hintBug) ? d.hintBug : null;
     return {
       found,
-      falseAlarms,
+      falseAlarms: toCount(d.falseAlarms),
+      hintBug,
+      hintLevel: hintBug ? Math.min(MAX_HINT, toCount(d.hintLevel)) : 0,
+      hintsUsed: toCount(d.hintsUsed),
       hunting: d.hunting === true,
       // Only honoured while the hunt is complete on this device (see `fixed` in the provider).
       fixed: d.fixed === true,
@@ -72,6 +94,8 @@ function saveState(state: PersistedState): void {
 
 export const CATCH_MESSAGE = 'Nice catch. That wasn’t supposed to happen.';
 export const MISS_MESSAGE = 'Works as intended. Keep looking.';
+export const NUDGE_MESSAGE = 'Stuck? Try a hint.';
+export const NEW_HINT_BUG_MESSAGE = 'A different bug it is. Ready for the first hint?';
 export const FINAL_MESSAGE = 'Quality is not about perfection. It’s about knowing where to look.';
 
 interface BugHuntValue {
@@ -101,6 +125,17 @@ interface BugHuntValue {
   setFixed: (fixed: boolean) => void;
   celebrated: boolean;
   markCelebrated: () => void;
+  hintBug: BugId | null;
+  hintLevel: number;
+  hintsUsed: number;
+  /** There is another unfound bug to switch the hints to. */
+  hasOtherBug: boolean;
+  /** Reveals the next hint, picking a bug first if there is none. */
+  nextHint: () => void;
+  /** Moves the hints to the next unfound bug, with none of its hints revealed yet. */
+  otherBug: () => void;
+  /** Suggests a hint in the status line. */
+  nudge: () => void;
 }
 
 const BugHuntContext = createContext<BugHuntValue | null>(null);
@@ -127,7 +162,14 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
     (id: BugId) => {
       if (!state.hunting || fixed || state.found.includes(id)) return;
       const found = [...state.found, id];
-      setState({ ...state, found, fixed: false });
+      const solved = id === state.hintBug;
+      setState({
+        ...state,
+        found,
+        fixed: false,
+        hintBug: solved ? null : state.hintBug,
+        hintLevel: solved ? 0 : state.hintLevel,
+      });
       setLastCatch((c) => ({ id, n: (c?.n ?? 0) + 1 }));
       say(isComplete(touchOnly, found) ? FINAL_MESSAGE : CATCH_MESSAGE);
     },
@@ -139,6 +181,31 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
     setState({ ...state, falseAlarms: state.falseAlarms + 1 });
     say(MISS_MESSAGE);
   }, [state, say]);
+
+  /** Bugs still to find, in registry order: the only ones worth a hint. */
+  const pending = useMemo(
+    () => BUGS.filter((bug) => !state.found.includes(bug.id) && !skipped.includes(bug.id)),
+    [state.found, skipped],
+  );
+  const hintIndex = pending.findIndex((bug) => bug.id === state.hintBug);
+  const hintBug = hintIndex >= 0 ? pending[hintIndex].id : null;
+  const hintLevel = hintBug ? state.hintLevel : 0;
+  const hasOtherBug = pending.length > 1;
+
+  const nextHint = useCallback(() => {
+    const bug = pending[Math.max(0, hintIndex)];
+    if (!state.hunting || !bug || hintLevel >= MAX_HINT) return;
+    setState({ ...state, hintBug: bug.id, hintLevel: hintLevel + 1, hintsUsed: state.hintsUsed + 1 });
+    say(bug.hints[hintLevel]);
+  }, [state, pending, hintIndex, hintLevel, say]);
+
+  const otherBug = useCallback(() => {
+    if (!state.hunting || !hasOtherBug) return;
+    setState({ ...state, hintBug: pending[(hintIndex + 1) % pending.length].id, hintLevel: 0 });
+    say(NEW_HINT_BUG_MESSAGE);
+  }, [state, pending, hintIndex, hasOtherBug, say]);
+
+  const nudge = useCallback(() => say(NUDGE_MESSAGE), [say]);
 
   const start = useCallback(() => {
     setState((prev) => ({ ...prev, hunting: true }));
@@ -183,8 +250,15 @@ export function BugHuntProvider({ children }: { children: ReactNode }) {
       setFixed,
       celebrated: state.celebrated,
       markCelebrated,
+      hintBug,
+      hintLevel,
+      hintsUsed: state.hintsUsed,
+      hasOtherBug,
+      nextHint,
+      otherBug,
+      nudge,
     }),
-    [state, total, touchOnly, skipped, complete, fixed, message, lastCatch, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed, markCelebrated],
+    [state, total, touchOnly, skipped, complete, fixed, message, lastCatch, isBugActive, isFound, catchBug, falseAlarm, start, stop, reset, setFixed, markCelebrated, hintBug, hintLevel, hasOtherBug, nextHint, otherBug, nudge],
   );
 
   return <BugHuntContext.Provider value={value}>{children}</BugHuntContext.Provider>;
