@@ -144,7 +144,7 @@ export const BUGS: BugDefinition[] = [
       'Its focus outline was removed, so keyboard users lose their place on the button recruiters need most.',
     hints: [
       'Put the mouse away.',
-      'Use the Tab key to move through Experience.',
+      'Use the Tab key to move through Experience. In Safari, Option + Tab works too.',
       'Tab to ‘Request my full CV’ and watch for the focus outline.',
     ],
     hintTarget: '.exp-cv',

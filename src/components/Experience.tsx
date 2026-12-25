@@ -87,6 +87,7 @@ export function Experience() {
         <span className="exp-cv__action">
           <a
             href="#contact"
+            tabIndex={0} // Safari on Mac skips links on Tab unless this is set.
             onClick={requestCv}
             onFocus={onCvFocus}
             className={`btn btn--red cv-btn${isBugActive('cv-focus') ? ' cv-btn--nofocus' : ''}`}
