@@ -6,6 +6,13 @@
   background: var(--night);
   color: var(--light);
   box-shadow: 0 -6px 0 var(--pink);
+  transition: transform 0.2s ease, visibility 0s linear 0s;
+}
+/* Phones: out of the way while the on-screen keyboard is open. */
+.hunt-bar.is-hidden-for-keyboard {
+  transform: translateY(110%);
+  visibility: hidden;
+  transition: transform 0.2s ease, visibility 0s linear 0.2s;
 }
 .hunt-bar.is-done { background: var(--red); color: #fff; }
 .hunt-bar__row {

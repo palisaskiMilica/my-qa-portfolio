@@ -3,6 +3,7 @@ import { FINAL_MESSAGE, MAX_HINT, inWords, useBugHunt } from './BugHuntContext';
 import { BlockMark } from './BlockMark';
 import { HintCard, pointAt } from './HintCard';
 import { BUGS } from './bugs';
+import { useMedia } from './Catch';
 import { ARRIVED_EVENT } from './RunningBug';
 import './HuntBar.css';
 
@@ -99,6 +100,45 @@ function ResetButton() {
   );
 }
 
+const TEXT_FIELD =
+  'input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=range]), textarea, select, [contenteditable]:not([contenteditable=false])';
+
+/** True while a text field has focus, or the on-screen keyboard is open, on a touch-only device. */
+function useTyping(): boolean {
+  const touchOnly = useMedia('(hover: none) and (pointer: coarse)');
+  const [typing, setTyping] = useState(false);
+
+  useEffect(() => {
+    if (!touchOnly) return;
+    const viewport = window.visualViewport;
+    let timer: number | undefined;
+    const check = () => {
+      const inField = document.activeElement?.matches(TEXT_FIELD) ?? false;
+      // Times the scale, because zooming in shrinks the visible height as well.
+      const keyboardOpen = viewport ? viewport.height * viewport.scale < window.innerHeight * 0.75 : false;
+      setTyping(inField || keyboardOpen);
+    };
+    // Waits for the next field to get focus, so the bar doesn't flash in between.
+    const checkSoon = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(check, 0);
+    };
+    check();
+    document.addEventListener('focusin', check);
+    document.addEventListener('focusout', checkSoon);
+    viewport?.addEventListener('resize', check);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('focusin', check);
+      document.removeEventListener('focusout', checkSoon);
+      viewport?.removeEventListener('resize', check);
+      setTyping(false);
+    };
+  }, [touchOnly]);
+
+  return typing;
+}
+
 /** True once per catch, after a minute without the next one. Waits while `paused`. */
 function useNudge(paused: boolean): [boolean, () => void] {
   const { hunting, complete, lastCatch, nudge } = useBugHunt();
@@ -133,7 +173,16 @@ export function HuntBar() {
   const [hintOpen, setHintOpen] = useState(false);
   const hintButton = useRef<HTMLButtonElement>(null);
   const hintShown = hintOpen && hunting && !complete && hintBug !== null;
-  const [nudged, clearNudge] = useNudge(hintShown);
+  const typing = useTyping();
+  const [nudged, clearNudge] = useNudge(hintShown || typing);
+  // Never in the "All clear." state.
+  const hidden = typing && !complete ? 'is-hidden-for-keyboard' : '';
+
+  useEffect(() => {
+    if (!typing) return;
+    setOpen(false);
+    setHintOpen(false);
+  }, [typing]);
 
   // Catching the hinted bug (or pausing) closes the card for good, not just until the next hint.
   useEffect(() => {
@@ -282,7 +331,7 @@ export function HuntBar() {
 
   if (!hunting) {
     return (
-      <aside className={`hunt-bar is-idle ${found.length > 0 ? 'is-paused' : ''}`} aria-label="Bug hunt">
+      <aside className={`hunt-bar is-idle ${found.length > 0 ? 'is-paused' : ''} ${hidden}`} aria-label="Bug hunt">
         {log}
         <div className="hunt-bar__row">
           <p className="hunt-sr-narrow">
@@ -309,7 +358,7 @@ export function HuntBar() {
   }
 
   return (
-    <aside className="hunt-bar is-hunting" aria-label="Bug hunt">
+    <aside className={`hunt-bar is-hunting ${hidden}`} aria-label="Bug hunt">
       {log}
       <div className="hunt-bar__row">
         <div className="hunt-bar__status">

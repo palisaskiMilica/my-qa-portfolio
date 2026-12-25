@@ -140,22 +140,24 @@ export function RunningBug() {
   const carry = (id: string, count: number) => {
     const tag = document.querySelector(`[data-found-tag="${id}"]`)?.getBoundingClientRect();
     const mark = document.querySelector('.hunt-bar .block-mark');
-    const end = mark && slitCenter(mark, count - 1);
+    let end = mark && slitCenter(mark, count - 1);
     // Nothing to run between: HuntBar's fallback lights the slit.
-    if (!tag?.width || !end) return;
+    if (!tag?.width || !mark || !end) return;
 
     // A tag that is scrolled out of view starts at the nearest screen edge.
     const start = {
       x: Math.max(24, Math.min(window.innerWidth - 24, tag.left + tag.width / 2)),
       y: Math.max(24, Math.min(window.innerHeight - 24, tag.top + tag.height / 2)),
     };
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const amp = Math.min(28, dist * 0.08);
 
     animate({
       at: (t) => {
+        // Measured as it runs: the bar may still be sliding back after the keyboard closes.
+        end = slitCenter(mark, count - 1) ?? end!;
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const amp = Math.min(28, dist * 0.08);
         // Sideways sway that fades to nothing at both ends, so it starts and lands exactly.
         const sway = amp * Math.sin(Math.PI * t) * Math.sin(4 * Math.PI * t);
         return { x: start.x + dx * t - (dy / dist) * sway, y: start.y + dy * t + (dx / dist) * sway };
