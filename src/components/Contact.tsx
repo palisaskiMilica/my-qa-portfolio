@@ -10,9 +10,10 @@ type Field = 'name' | 'email' | 'message';
 type Errors = Partial<Record<Field, string>>;
 /**
  * invalid: honest validation error · fake: the planted "sent" message ·
+ * badEmail: "sent" for an address the email bug let through ·
  * hunt: valid, but not sent because the hunt is on · sent / error: result of a real send
  */
-type Status = 'idle' | 'invalid' | 'fake' | 'hunt' | 'sending' | 'sent' | 'error';
+type Status = 'idle' | 'invalid' | 'fake' | 'badEmail' | 'hunt' | 'sending' | 'sent' | 'error';
 
 const EMPTY: Record<Field, string> = { name: '', email: '', message: '' };
 const SEND_URL = 'https://api.web3forms.com/submit';
@@ -97,7 +98,8 @@ function ContactForm() {
     const next = validate();
     setErrors(next);
     const email = values.email.trim();
-    if (huntRunning && isBugActive('email-tld') && !next.email && !EMAIL_STRICT.test(email)) catchBug('email-tld');
+    const badEmailAccepted = huntRunning && isBugActive('email-tld') && !next.email && !EMAIL_STRICT.test(email);
+    if (badEmailAccepted) catchBug('email-tld');
     const firstInvalid = (['name', 'email', 'message'] as Field[]).find((f) => next[f]);
     if (firstInvalid) {
       // PLANTED BUG: false-success — success message shown although validation failed. Only during the hunt.
@@ -106,7 +108,8 @@ function ContactForm() {
       return;
     }
     if (huntRunning) {
-      setStatus('hunt');
+      // PLANTED BUG: email-tld — claims success for an address that can't receive mail. Nothing is sent.
+      setStatus(badEmailAccepted ? 'badEmail' : 'hunt');
       return;
     }
     // Spam trap: only a bot ticks the hidden box. Look successful, send nothing.
@@ -182,6 +185,12 @@ function ContactForm() {
           <p className="notice notice--ok">
             <Check size={16} />
             <Catchable bug="false-success">Message sent successfully.</Catchable> <FoundTag id="false-success" />
+          </p>
+        )}
+        {status === 'badEmail' && hunting && isBugActive('email-tld') && (
+          <p className="notice notice--ok">
+            <Check size={16} />
+            <span>Message sent successfully.</span>
           </p>
         )}
         {status === 'hunt' && hunting && (
