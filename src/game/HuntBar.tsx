@@ -71,7 +71,23 @@ function useDisplayedFound(): { displayedFound: number; blink: boolean } {
   return { displayedFound: Math.min(displayed, found.length), blink };
 }
 
-function ResetButton() {
+/**
+ * A label that changes without resizing its button: every version takes up room, one is visible.
+ * iPhone Safari keeps a button in the log at its old width, which cut off a longer label.
+ */
+function SteadyLabel({ options, shown }: { options: string[]; shown: string }) {
+  return (
+    <span className="steady-label">
+      {options.map((text) => (
+        <span key={text} className={text === shown ? undefined : 'is-spare'}>
+          {text}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function ResetButton({ steady = false }: { steady?: boolean }) {
   const { reset } = useBugHunt();
   const [armed, setArmed] = useState(false);
   const timer = useRef<number | undefined>(undefined);
@@ -88,7 +104,9 @@ function ResetButton() {
   };
   return (
     <button type="button" className={`hunt-link ${armed ? 'is-armed' : ''}`} onClick={click}>
-      {armed ? (
+      {steady ? (
+        <SteadyLabel options={['Reset', 'Tap again']} shown={armed ? 'Tap again' : 'Reset'} />
+      ) : armed ? (
         <>
           <span className="hunt-wide">Click again to reset</span>
           <span className="hunt-narrow">Tap again</span>
@@ -225,7 +243,10 @@ export function HuntBar() {
 
   const shipButton = (
     <button type="button" className="hunt-button" onClick={() => setFixed(!fixed)} aria-pressed={fixed}>
-      {fixed ? 'Restore the bugs' : 'Ship the fixes'}
+      <SteadyLabel
+        options={['Ship the fixes', 'Restore the bugs']}
+        shown={fixed ? 'Restore the bugs' : 'Ship the fixes'}
+      />
     </button>
   );
 
@@ -286,8 +307,7 @@ export function HuntBar() {
               Pause the hunt
             </button>
           )}
-          {/* Last, because its label changes width: iPhone Safari cut off a button it pushed aside. */}
-          <ResetButton />
+          <ResetButton steady={mobile} />
         </div>
       </div>
     </div>
