@@ -17,7 +17,7 @@ export type BugId =
   | 'email-tld'
   | 'false-success'
   | 'amount-limit'
-  | 'tags-clip'
+  | 'runner-clip'
   | 'run-counter'
   | 'cv-focus'
   | 'tagline-drift'
@@ -108,17 +108,18 @@ export const BUGS: BugDefinition[] = [
     hintTarget: '.api',
   },
   {
-    id: 'tags-clip',
-    title: 'Technology tags are cut off on narrower screens',
+    id: 'runner-clip',
+    title: 'The Test run panel is cut off on small screens',
     concept: 'Responsive testing',
-    catchRule: 'Caught by tapping a clipped tag row on a narrower screen or window.',
-    explanation: 'Below 900px the tag rows stop wrapping and clip the last tags. A full-width desktop window looked perfect.',
+    catchRule: 'Caught by tapping the cut-off panel on a narrow screen or window.',
+    explanation:
+      'Below 900px the panel kept its fixed desktop width, so its right side was clipped: the Total column and the status badge disappeared. Desktop looked perfect.',
     hints: [
       'Not everything breaks on a big screen.',
-      'Make the window narrow (or use a phone) and check Experience.',
-      'Tap the tag row that’s cut off.',
+      'Make the window narrow (or use a phone) and look at the Test run panel.',
+      'Tap the Test run panel where it’s cut off.',
     ],
-    hintTarget: '#experience .exp-list',
+    hintTarget: '.run',
   },
   {
     id: 'run-counter',

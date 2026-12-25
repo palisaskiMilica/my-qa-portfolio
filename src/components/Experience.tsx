@@ -1,7 +1,7 @@
 import { useState, type FocusEvent } from 'react';
 import { EXPERIENCE } from '../data/content';
 import { useBugHunt } from '../game/BugHuntContext';
-import { Catchable, FoundTag, useMedia } from '../game/Catch';
+import { Catchable, FoundTag } from '../game/Catch';
 import { ArrowRight, Plus } from './Icons';
 import './Experience.css';
 
@@ -10,7 +10,6 @@ const CV_REQUEST = 'Hi Milica, I’d like to see your full CV. ';
 
 export function Experience() {
   const { isBugActive, catchBug } = useBugHunt();
-  const narrow = useMedia('(max-width: 900px)');
   const [open, setOpen] = useState<Record<string, boolean>>({});
 
   const toggle = (id: string) => setOpen((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -37,8 +36,6 @@ export function Experience() {
           const isFireside = entry.id === 'fireside';
           // PLANTED BUG: card-offset — the Fireside heading is knocked off the shared grid.
           const drift = isFireside && isBugActive('card-offset') ? ' exp__head--drift' : '';
-          // PLANTED BUG: tags-clip — tag rows stop wrapping and clip on narrower screens.
-          const clip = isBugActive('tags-clip');
 
           return (
             <li key={entry.id} className={`exp ${isOpen ? 'is-open' : ''}`}>
@@ -53,14 +50,13 @@ export function Experience() {
                 <div className="exp__summary">
                   <p className="exp__preview">{entry.preview}</p>
                   <div className="exp__tags">
-                    <Catchable bug="tags-clip" showing={narrow && clip} className={`tags${clip ? ' tags--clip' : ''}`}>
+                    <Catchable className="tags">
                       {entry.tags.map((tag) => (
                         <span key={tag} className="tag">
                           {tag}
                         </span>
                       ))}
                     </Catchable>
-                    {entry.id === 'fintech' && <FoundTag id="tags-clip" />}
                   </div>
                 </div>
                 <button

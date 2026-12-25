@@ -64,4 +64,17 @@
 @media (max-width: 860px) {
   .hero { grid-template-columns: minmax(0, 1fr); }
 }
-
+/* planted: bugs.ts › runner-clip */
+@media (max-width: 900px) {
+  .hero__side--clip {
+    overflow: hidden;
+    overflow: clip; /* also stops keyboard focus from scrolling the hidden part into view */
+  }
+  .run--fixed { width: 460px; max-width: none; flex: none; }
+  /* The wrapper would cut off the hint outline, so here it is drawn inside the panel. */
+  .run--fixed.hint-target { outline-offset: -7px; box-shadow: inset 0 0 0 11px #171410; }
+}
+/* 460px would fit here, so the panel grows with the space and is still cut off. */
+@media (min-width: 421px) and (max-width: 900px) {
+  .run--fixed { width: max(460px, 145%); }
+}

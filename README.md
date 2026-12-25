@@ -99,7 +99,7 @@ src/
 | 3 | Contact | The email field accepts `name@company` (no domain ending) | Submit such an address |
 | 4 | Contact | An invalid submit shows "Message sent successfully" | Click the message |
 | 5 | Currency API | 10,000.00 is rejected although it is the documented maximum | Send exactly 10,000.00 (there is a quick-fill button; `10000` works too) |
-| 6 | Experience | At 900px and below the tag rows clip instead of wrapping | Tap a clipped row on a narrower screen or window |
+| 6 | Test run panel | At 900px and below the panel is cut off on the right | Tap the cut-off panel on a narrow screen or window |
 | 7 | Test run panel | Running twice gives 249 passed out of 248 | Click the passed count |
 | 8 | Experience | "Request my full CV" has no keyboard focus outline | Tab to it |
 | 9 | Footer | "Quality is *rarely* accidental." contradicts the headline | Click it |

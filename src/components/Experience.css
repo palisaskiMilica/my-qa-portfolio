@@ -54,13 +54,9 @@
 @media (max-width: 900px) {
   .exp__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
   .exp__toggle { grid-column: 2; justify-self: start; }
-  /* planted: bugs.ts › tags-clip */
-  .tags--clip { flex-wrap: nowrap; overflow: hidden; max-width: 240px; }
-  .tags--clip > .tag { flex-shrink: 0; }
 }
 @media (max-width: 640px) {
   .exp__row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .exp__head--drift { margin-bottom: 12px; } /* crooked, but clear of the text below */
   .exp__toggle { grid-column: 1; }
 }
-.exp__tags .found-tag { flex: none; }

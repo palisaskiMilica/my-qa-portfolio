@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { SITE } from '../data/content';
 import { useBugHunt } from '../game/BugHuntContext';
-import { Catchable, FoundTag } from '../game/Catch';
+import { Catchable, FoundTag, useMedia } from '../game/Catch';
 import { ArrowRight, Play } from './Icons';
 import './Hero.css';
 
@@ -9,7 +9,7 @@ const TOTAL_TESTS = 248;
 const FLAKY_TEST = 'contact.spec.ts: shows confirmation after submit';
 
 /** Illustrative test run. Run 1 starts with one flaky failure; it alternates on re-runs. */
-function TestRunner() {
+function TestRunner({ broken, narrow }: { broken: boolean; narrow: boolean }) {
   const { isBugActive } = useBugHunt();
   const [run, setRun] = useState(1);
   const [failed, setFailed] = useState(1);
@@ -36,10 +36,13 @@ function TestRunner() {
   const status = running ? 'Running' : failed ? 'Failed' : 'Passed';
 
   return (
-    <figure className="run" aria-labelledby="run-title">
+    // PLANTED BUG: runner-clip — the panel keeps a fixed desktop width on narrow screens.
+    <figure className={`run${broken ? ' run--fixed' : ''}`} aria-labelledby="run-title">
       <div className="run__top">
         <p id="run-title" className="run__title">
-          Test run {run}
+          <Catchable bug="runner-clip" showing={narrow && broken}>
+            Test run {run}
+          </Catchable>
         </p>
         <span className={`run__status is-${status.toLowerCase()}`}>{status}</span>
       </div>
@@ -62,7 +65,10 @@ function TestRunner() {
         <div>
           <dt>Total</dt>
           <dd>
-            <Catchable>{TOTAL_TESTS}</Catchable>
+            {/* This number is where the cut shows, so tapping it counts too. */}
+            <Catchable bug="runner-clip" showing={narrow && broken}>
+              {TOTAL_TESTS}
+            </Catchable>
           </dd>
         </div>
       </dl>
@@ -80,7 +86,15 @@ function TestRunner() {
 }
 
 export function Hero() {
-  const { start, hunting } = useBugHunt();
+  const { start, hunting, isBugActive, catchBug } = useBugHunt();
+  const narrow = useMedia('(max-width: 900px)');
+  const broken = isBugActive('runner-clip');
+
+  // PLANTED BUG: runner-clip — tapping the cut-off panel catches it; its own buttons keep working.
+  const onSideClick = (e: MouseEvent<HTMLDivElement>) => {
+    if (narrow && broken && !(e.target as Element).closest('button, .catch')) catchBug('runner-clip');
+  };
+
   return (
     <div className="hero-band">
     <section className="hero" id="top" aria-labelledby="hero-title">
@@ -108,9 +122,12 @@ export function Hero() {
           )}
         </div>
       </div>
-      <div className="hero__side">
-        <TestRunner />
-        <p className="hero__hint">Something feels off. Can you find it?</p>
+      {/* PLANTED BUG: runner-clip — the wrapper hides whatever sticks out. */}
+      <div className={`hero__side${broken ? ' hero__side--clip' : ''}`} onClick={onSideClick}>
+        <TestRunner broken={broken} narrow={narrow} />
+        <p className="hero__hint">
+          Something feels off. Can you find it? <FoundTag id="runner-clip" />
+        </p>
       </div>
     </section>
     </div>
