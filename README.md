@@ -32,7 +32,7 @@ email instead. Nothing is sent while a bug hunt is running, and the two form bug
 ## Deploy
 
 Every push to `main` builds the site and publishes it to
-https://palisaskimilica.github.io/my-qa-portfolio/ (`.github/workflows/deploy.yml`).
+https://milicapalisaski.com/ (`.github/workflows/deploy.yml`).
 
 ## Browsers and screens
 
