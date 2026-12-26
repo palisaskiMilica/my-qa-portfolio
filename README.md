@@ -34,6 +34,16 @@ email instead. Nothing is sent while a bug hunt is running, and the two form bug
 Every push to `main` builds the site and publishes it to
 https://milicapalisaski.com/ (`.github/workflows/deploy.yml`).
 
+## Link preview and icons
+
+`public/og-image.png` (shown when the site is shared) is rendered from `scripts/og/og-image.html`,
+and `public/apple-touch-icon.png` from `public/favicon.svg`. After changing either source:
+
+```bash
+npm install --no-save playwright   # needs Google Chrome installed
+node scripts/og/render.mjs
+```
+
 ## Browsers and screens
 
 Laid out for 320px phones up to 3440px ultrawide monitors. Wider screens get a

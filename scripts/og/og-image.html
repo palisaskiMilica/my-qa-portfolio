@@ -1,0 +1,79 @@
+<!doctype html>
+<!-- Link-preview image (public/og-image.png). Render with: node scripts/og/render.mjs -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tomorrow:wght@500;700&display=block" />
+    <style>
+      * { box-sizing: border-box; margin: 0; }
+      body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #ffc4d6; color: #171410; font-family: Tomorrow, sans-serif; }
+      .top { padding: 46px 64px 0; }
+      .name { display: flex; align-items: center; gap: 14px; font-size: 44px; line-height: 1; font-weight: 700; }
+      .name::before { content: ''; width: 19px; height: 32px; background: #d81e2c; }
+      h1 { margin-top: 34px; font-size: 110px; line-height: 1; font-weight: 700; }
+      .role { margin-top: 22px; font-size: 36px; line-height: 1.1; font-weight: 500; }
+      .band { position: absolute; inset: auto 0 0; height: 184px; padding: 0 64px; display: flex; align-items: center; gap: 48px; background: #171410; color: #ffc4d6; }
+      .mark { flex: none; width: 576px; height: 104px; }
+      .band p { font-size: 34px; line-height: 1.25; font-weight: 700; white-space: nowrap; }
+      .beetle { position: absolute; top: 44px; right: 70px; width: 136px; height: 170px; overflow: visible; transform: rotate(24deg); }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <p class="name">Milica Palisaski</p>
+      <h1>Quality is<br />never accidental.</h1>
+      <p class="role">Senior QA Engineer · web, iOS &amp; Android</p>
+    </div>
+    <svg class="beetle" viewBox="0 0 40 50" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="#171410" stroke-width="1.6" stroke-linecap="round">
+        <path d="M16.5 10C14 6 11 3.5 8 2" />
+        <path d="M23.5 10C26 6 29 3.5 32 2" />
+        <circle cx="8" cy="2" r="1.4" fill="#171410" />
+        <circle cx="32" cy="2" r="1.4" fill="#171410" />
+      </g>
+      <g fill="none" stroke="#171410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 21 5 18 3 14" />
+        <path d="M29 29 36 30 38 34" />
+        <path d="M12 37 6 42 5 47" />
+      </g>
+      <g fill="none" stroke="#171410" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M29 21 35 18 37 14" />
+        <path d="M11 29 4 30 2 34" />
+        <path d="M28 37 34 42 35 47" />
+      </g>
+      <ellipse cx="20" cy="30" rx="13.5" ry="14.5" fill="#d81e2c" stroke="#171410" stroke-width="1.8" />
+      <path d="M20 16.5V44" stroke="#171410" stroke-width="1.6" />
+      <circle cx="13.5" cy="25" r="2.7" fill="#171410" />
+      <circle cx="26.5" cy="25" r="2.7" fill="#171410" />
+      <circle cx="12.5" cy="34.5" r="2.4" fill="#171410" />
+      <circle cx="27.5" cy="34.5" r="2.4" fill="#171410" />
+      <circle cx="16.2" cy="40.5" r="1.8" fill="#171410" />
+      <circle cx="23.8" cy="40.5" r="1.8" fill="#171410" />
+      <ellipse cx="13.8" cy="20.5" rx="2.6" ry="1.4" fill="#fff" opacity="0.55" transform="rotate(-30 13.8 20.5)" />
+      <ellipse cx="20" cy="14.5" rx="7.5" ry="5.2" fill="#171410" />
+      <circle cx="16.6" cy="12" r="3.3" fill="#fff" stroke="#171410" stroke-width="1.3" />
+      <circle cx="23.4" cy="12" r="3.3" fill="#fff" stroke="#171410" stroke-width="1.3" />
+      <circle cx="17" cy="11.5" r="1.5" fill="#171410" />
+      <circle cx="23" cy="11.5" r="1.5" fill="#171410" />
+    </svg>
+    <div class="band">
+      <!-- Same shapes as src/game/BlockMark.tsx, with four slits lit. -->
+      <svg class="mark" viewBox="0 0 144 26" shape-rendering="crispEdges">
+        <g fill="#ffc4d6" fill-rule="evenodd">
+          <path d="M0 0H13V3H18V20H0ZM13 6H15V17H13Z" transform="translate(0 0)" />
+          <path d="M0 3H13V17H15V3H18V20H0Z" transform="translate(20 0)" />
+          <path d="M0 3H18V25H0V22H15V20H0ZM13 6H15V17H13Z" transform="translate(40 0)" />
+          <path d="M0 0H13V3H18V20H15V6H13V20H0Z" transform="translate(66 0)" />
+          <path d="M0 3H13V17H15V3H18V20H0Z" transform="translate(86 0)" />
+          <path d="M0 3H18V20H15V6H13V20H0Z" transform="translate(106 0)" />
+          <path d="M0 0H13V3H17V6H13V17H17V20H0Z" transform="translate(126 0)" />
+        </g>
+        <g fill="#d81e2c">
+          <path d="M13 6h2v11h-2zM53 6h2v11h-2z" />
+          <path d="M5 3h2v14h-2zM25 6h2v11h-2zM33 3h2v14h-2zM45 6h2v11h-2z" />
+        </g>
+      </svg>
+      <p>10 bugs hidden<br />on purpose. Find them.</p>
+    </div>
+  </body>
+</html>
